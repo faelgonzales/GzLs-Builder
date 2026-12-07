@@ -25,4 +25,11 @@ if %errorlevel% neq 0 (
 )
 
 echo Abrindo GzLs Builder...
-npm run dev
+electron .
+
+if %errorlevel% neq 0 (
+    echo.
+    echo [ERRO] O Electron fechou com erro!
+    echo Verifique o log acima.
+    pause
+)
