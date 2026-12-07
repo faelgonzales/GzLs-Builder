@@ -1,6 +1,13 @@
-const { app, BrowserWindow, ipcMain, dialog } = require('electron');
+const { app, BrowserWindow } = require('electron');
 const path = require('path');
-const fs = require('fs');
+const os = require('os');
+
+// Desativa aceleração de hardware e cache HTTP/GPU em disco para evitar erros de permissão/lock no Windows
+app.disableHardwareAcceleration();
+app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
+app.commandLine.appendSwitch('disable-gpu-program-cache');
+app.commandLine.appendSwitch('disable-http-cache');
+app.setPath('cache', path.join(os.tmpdir(), 'gzls-builder-cache'));
 
 let autoUpdater = null;
 try {
@@ -12,8 +19,13 @@ try {
 
 function createWindow() {
   const mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 800,
+    width: 1280,
+    height: 860,
+    minWidth: 960,
+    minHeight: 680,
+    title: 'GzLs Builder - Criador de Jogos SNES',
+    icon: path.join(__dirname, 'build', 'icon.ico'),
+    backgroundColor: '#0b0f1d',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: false,
@@ -22,6 +34,7 @@ function createWindow() {
     }
   });
 
+  mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
   if (process.env.NODE_ENV === 'development') {
