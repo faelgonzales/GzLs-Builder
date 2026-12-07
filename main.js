@@ -14,7 +14,7 @@ try {
   autoUpdater = require('electron-updater').autoUpdater;
   autoUpdater.autoDownload = true;
 } catch (err) {
-  console.warn('electron-updater não disponível:', err.message);
+  console.warn('electron-updater nao disponivel:', err.message);
 }
 
 function createWindow() {
@@ -46,7 +46,7 @@ app.whenReady().then(() => {
   createWindow();
   if (autoUpdater && app.isPackaged) {
     autoUpdater.checkForUpdatesAndNotify().catch(err => {
-      console.warn('Erro ao verificar atualizações:', err.message);
+      console.warn('Erro ao verificar atualizacoes:', err.message);
     });
   }
 
