@@ -74,7 +74,7 @@ Responda APENAS com o JSON acima, sem explicações adicionais.`,
 
   // Show prompts section
   document.getElementById('promptsSection').classList.remove('d-none');
-  showNotification('Prompt de narrativa gerado! Copie para sua IA:', 'success');
+  showNotification('Prompt de narrativa gerado! Copie o resultado:', 'success');
 }
 
 // Generate Characters Prompt
@@ -235,7 +235,7 @@ function generateAll() {
 
   setTimeout(() => {
     generateGameplay();
-    showNotification('Todos os prompts gerados! Copie para suas IAs.', 'success');
+    showNotification('Todos os prompts gerados! Copie os dados.', 'success');
   }, 1000);
 
   // Show game concept
