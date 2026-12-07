@@ -132,5 +132,3 @@ GzLs-Builder/
 - Pronto para customização
 
 ---
-
-*Gerado com ❤️ por Claude Code*
