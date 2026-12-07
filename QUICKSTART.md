@@ -41,13 +41,13 @@ Ex: "Chrono Trigger", "Zelda", "Final Fantasy"
 **Descrição:** "Jogo de RPG com viagem no tempo e combate por turnos"
 **Referência:** "Chrono Trigger"
 
-Clique em "Gerar Todos os Prompts" e copie os resultados para sua IA favorita!
+Clique em "Gerar Todos os Prompts" e copie os resultados para seu projeto!
 
 ## 💡 Dicas
 
 - Use referências de jogos SNES clássicos para resultados melhores
 - Os prompts geram JSON estruturado
-- Copie e cole direto na sua IA
+- Copie e cole os dados JSON diretamente no seu projeto
 - Os prompts já estão otimizados para RPG/Aventura/etc
 
 ## 📁 Localização dos Arquivos
@@ -67,7 +67,7 @@ Desktop/
 ## 🎯 Próximos Passos
 
 1. **Teste o app** - gere alguns prompts de teste
-2. **Cole na sua IA** - Copie os prompts para ChatGPT/Claude/Bard
+2. **Utilize o conteúdo** - Copie os prompts gerados
 3. **Receba o conteúdo** - história, personagens, gameplay
 4. **Edite no futuro** - versão 2.0 terá editor avançado
 

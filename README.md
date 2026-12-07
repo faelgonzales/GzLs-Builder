@@ -35,7 +35,7 @@ npm run build
 2. **Preencha o formulário**: nome do jogo, gênero, descrição
 3. **Adicione referências** - digite o nome de jogos/filmes/livros
 4. **Clique "Gerar Prompts"** - sistema cria prompts otimizados
-5. **Copie para sua IA** - ChatGPT, Claude, Bard, etc.
+5. **Copie os prompts gerados**
 6. **Receba o conteúdo gerado** - história, personagens, gameplay
 7. **Salve o projeto** - dados salvos localmente
 
@@ -72,7 +72,7 @@ GzLs-Builder/
 ### Exportação
 - JSON estruturado para importação
 - Salvamento local automático
-- Compatível com qualquer IA
+- Compatível com exportação JSON e editores
 
 ## 🔧 Prompts Gerados
 
@@ -119,7 +119,7 @@ GzLs-Builder/
 ## 🤝 Próximos Passos
 
 1. **Teste o preview web** - abra index.html
-2. **Copie os prompts** para sua IA favorita
+2. **Copie os prompts** para seu projeto
 3. **Receba o conteúdo** gerado
 4. **Edite personagens** no editor
 5. **Exporte para ROM SNES** (futuro)

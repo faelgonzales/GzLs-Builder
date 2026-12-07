@@ -364,7 +364,7 @@ function generateNarrative() {
   textarea.value = JSON.stringify(prompt, null, 2);
 
   document.getElementById('promptsSection').classList.remove('d-none');
-  showNotification('✅ Prompt de narrativa gerado! Copie para sua IA:', 'success');
+  showNotification('✅ Prompt de narrativa gerado! Copie o resultado:', 'success');
 }
 
 function generateCharacters() {
@@ -426,7 +426,7 @@ function generateAll() {
   document.getElementById('promptsSection').classList.remove('d-none');
   document.getElementById('gameConceptSection').classList.remove('d-none');
 
-  showNotification('🎉 Todos os prompts gerados! Copie para sua IA.', 'success');
+  showNotification('🎉 Todos os prompts gerados! Copie os dados.', 'success');
 }
 
 function copyPrompt(type) {
@@ -481,7 +481,7 @@ function saveProject() {
       </div>
     </div>
     <div class="mt-3 text-center">
-      <small class="text-muted">✅ Projeto salvo! Exporte os dados JSON para usar com sua IA preferida.</small>
+      <small class="text-muted">✅ Projeto salvo! Exporte os dados JSON para usar no seu projeto.</small>
     </div>
   `;
 
