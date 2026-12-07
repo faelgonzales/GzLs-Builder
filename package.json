@@ -1,0 +1,43 @@
+{
+  "name": "gzls-builder",
+  "version": "1.0.0",
+  "description": "GzLs Builder - Automatic SNES Game Creator",
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "preview": "npx serve . -l 3000",
+    "build": "electron-builder",
+    "build:win": "electron-builder --win"
+  },
+  "keywords": ["snes", "game", "generator", "builder", "retro", "electron"],
+  "author": "Claude Code",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.0.0",
+    "serve": "^14.2.0"
+  },
+  "build": {
+    "appId": "com.gzls.builder",
+    "productName": "GzLs Builder",
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
+    },
+    "files": [
+      "index.html",
+      "app.js",
+      "main.js",
+      "build/**/*",
+      "node_modules/**/*"
+    ]
+  }
+}
