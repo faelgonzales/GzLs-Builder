@@ -361,7 +361,7 @@ function generateNarrative() {
   const prompt = builder.buildNarrative();
 
   const textarea = document.getElementById('narrativePrompt');
-  textarea.value = JSON.stringify(prompt, null, 2);
+  textarea.value = prompt.user;
 
   document.getElementById('promptsSection').classList.remove('d-none');
   showNotification('✅ Prompt de narrativa gerado! Copie o resultado:', 'success');
@@ -381,7 +381,7 @@ function generateCharacters() {
   const prompt = builder.buildCharacters();
 
   const textarea = document.getElementById('characterPrompt');
-  textarea.value = JSON.stringify(prompt, null, 2);
+  textarea.value = prompt.user;
 
   showNotification('✅ Prompt de personagens gerado!', 'success');
 }
@@ -400,7 +400,7 @@ function generateGameplay() {
   const prompt = builder.buildGameplay();
 
   const textarea = document.getElementById('gameplayPrompt');
-  textarea.value = JSON.stringify(prompt, null, 2);
+  textarea.value = prompt.user;
 
   showNotification('✅ Prompt de gameplay gerado!', 'success');
 }
@@ -419,9 +419,9 @@ function generateAll() {
   const builder = new PromptBuilder(title, description, genre, reference);
 
   // Generate all prompts
-  document.getElementById('narrativePrompt').value = JSON.stringify(builder.buildNarrative(), null, 2);
-  document.getElementById('characterPrompt').value = JSON.stringify(builder.buildCharacters(), null, 2);
-  document.getElementById('gameplayPrompt').value = JSON.stringify(builder.buildGameplay(), null, 2);
+  document.getElementById('narrativePrompt').value = builder.buildNarrative().user;
+  document.getElementById('characterPrompt').value = builder.buildCharacters().user;
+  document.getElementById('gameplayPrompt').value = builder.buildGameplay().user;
 
   document.getElementById('promptsSection').classList.remove('d-none');
   document.getElementById('gameConceptSection').classList.remove('d-none');
