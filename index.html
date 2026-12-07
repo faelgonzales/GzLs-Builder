@@ -12,226 +12,52 @@
       --card-bg: #16213e;
       --accent: #00d4ff;
     }
-    * { box-sizing: border-box; }
     body {
       background: linear-gradient(135deg, #0a0f1c 0%, #1a1a2e 100%);
       color: #eee;
       min-height: 100vh;
-      font-family: 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-      margin: 0;
-      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
     }
-    .navbar {
-      background: rgba(22, 33, 62, 0.95);
-      border-bottom: 2px solid #0f3a4d;
-      padding: 1rem 0;
-    }
-    .navbar-brand {
-      background: linear-gradient(135deg, var(--snes-red) 0%, #ff6b6b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      font-weight: 800;
-      font-size: 1.5rem;
-    }
-    .snes-card {
-      background: var(--card-bg);
-      border: 2px solid #0f3a4d;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.3);
-      transition: transform 0.2s;
-    }
-    .snes-card:hover {
-      transform: translateY(-2px);
-    }
-    .snes-btn {
-      background: linear-gradient(135deg, var(--snes-red) 0%, #cc0000 100%);
-      border: none;
-      color: white;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      cursor: pointer;
-      transition: all 0.2s;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .snes-btn:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 6px 20px rgba(224, 60, 60, 0.4);
-    }
-    .snes-input {
-      background: #1a1a2e;
-      border: 1px solid #3a3a4d;
-      color: #eee;
-      border-radius: 8px;
-      padding: 0.75rem;
-      font-size: 1rem;
-    }
-    .snes-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(0, 212, 255, 0.2);
-    }
-    .snes-textarea {
-      background: #0d1117;
-      border: 1px solid #2a2a4a;
-      color: #00ff00;
-      font-family: 'Courier New', monospace;
-      border-radius: 8px;
-      resize: vertical;
-    }
-    .snes-select {
-      background: #1a1a2e;
-      border: 1px solid #3a3a4d;
-      color: #eee;
-      border-radius: 8px;
-      padding: 0.75rem;
-    }
-    .snes-select option {
-      background: #1a1a2e;
-      color: #eee;
-    }
-    .status-badge {
-      background: #4a6b4a;
-      color: white;
-      padding: 0.25rem 0.75rem;
-      border-radius: 20px;
-      font-size: 0.75rem;
-    }
-    .game-title {
-      background: linear-gradient(135deg, var(--snes-red) 0%, #ff6b6b 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      background-clip: text;
-      font-weight: 800;
-    }
-    .section-title {
-      color: var(--snes-yellow);
-      border-bottom: 2px solid var(--snes-red);
-      padding-bottom: 0.5rem;
-      margin-bottom: 1rem;
-      font-weight: 600;
-    }
-    .icon {
-      display: inline-block;
-      width: 1em;
-      height: 1em;
-      stroke: currentColor;
-      stroke-width: 2;
-      fill: none;
-      vertical-align: middle;
-    }
+    .snes-card { background: var(--card-bg); border: 2px solid #0f3a4d; border-radius: 12px; }
+    .snes-btn { background: linear-gradient(135deg, var(--snes-red) 0%, #cc0000 100%); border: none; color: white; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; }
+    .snes-input { background: #1a1a2e; border: 1px solid #3a3a4d; color: #eee; border-radius: 8px; padding: 0.75rem; width: 100%; }
+    .snes-textarea { background: #0d1117; border: 1px solid #2a2a4a; color: #00ff00; border-radius: 8px; width: 100%; }
+    .game-title { background: linear-gradient(135deg, var(--snes-red) 0%, #ff6b6b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
   </style>
 </head>
 <body>
-  <nav class="navbar">
-    <div class="container">
-      <span class="navbar-brand mb-0 fw-bold">
-        GzLs Builder
-      </span>
-    </div>
-  </nav>
+  <div class="container py-4">
+    <h1 class="text-center game-title mb-4">GzLs Builder</h1>
+    <div class="snes-card p-4">
+      <input type="text" id="gameTitle" class="snes-input mb-3" placeholder="Nome do Jogo" />
+      <select id="gameGenre" class="snes-input mb-3">
+        <option value="RPG">RPG</option>
+        <option value="Aventura">Aventura</option>
+        <option value="Acao">Ação</option>
+      </select>
+      <textarea id="gameDescription" class="snes-textarea mb-3" rows="3" placeholder="Descrição"></textarea>
 
-  <main class="container py-4">
-    <div class="snes-card p-4 mb-4">
-      <h2 class="mb-4 text-center game-title">Criar Novo Jogo</h2>
-
-      <div class="row mb-4">
-        <div class="col-md-6">
-          <label class="form-label text-muted small mb-2">Nome do Jogo</label>
-          <input type="text" id="gameTitle" class="snes-input mb-3" placeholder="Digite o nome..." />
-        </div>
-        <div class="col-md-6">
-          <label class="form-label text-muted small mb-2">Gênero</label>
-          <select id="gameGenre" class="snes-select mb-3">
-            <option value="">Selecione...</option>
-            <option value="RPG">RPG</option>
-            <option value="Aventura">Aventura</option>
-            <option value="Acao">Ação</option>
-            <option value="Plataforma">Plataforma</option>
-            <option value="Puzzle">Puzzle</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label text-muted small mb-2">Descrição</label>
-        <textarea id="gameDescription" class="snes-textarea mb-3" rows="3" placeholder="Ideia do jogo..."></textarea>
-      </div>
-
-      <div class="mb-4">
-        <label class="form-label text-muted small mb-2">Referência (opcional)</label>
-        <input type="text" id="referenceInput" class="snes-input mb-2" placeholder="Título de filme, livro, jogo..." />
-        <button class="snes-btn btn" onclick="searchReference()"><span class="icon" viewBox="0 0 24 24"><path d="M21 2L3 14l6 6 15-12z"/></span> Pesquisar Referência</button>
-      </div>
-
-      <div id="referenceResult" class="alert alert-info d-none mb-4"></div>
-
-      <div class="d-grid gap-2">
-        <button class="snes-btn btn-lg" onclick="generateAll()">
-          <span class="icon" viewBox="0 0 24 24"><path d="M13 2L3 14h6v6h6V16h6L13 2z"/></span> Gerar Prompts
-        </button>
-        <div class="row g-2">
-          <div class="col-md-4"><button class="snes-btn btn" onclick="generateNarrative()"><span class="icon" viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v2H4V8zm0 4h16v2H4v-2zm0 4h16v2H4v-2z"/></span> Narrativa</button></div>
-          <div class="col-md-4"><button class="snes-btn btn" onclick="generateCharacters()"><span class="icon" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4S14.21 4 12 4 8 5.79 8 8s1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></span> Personagens</button></div>
-          <div class="col-md-4"><button class="snes-btn btn" onclick="generateGameplay()"><span class="icon" viewBox="0 0 24 24"><path d="M4 3v14l9-7 9 7V3H4z"/></span> Gameplay</button></div>
-        </div>
-      </div>
+      <button class="snes-btn" onclick="generateAll()">Gerar Prompts</button>
     </div>
 
-    <div id="promptsSection" class="row mt-4 d-none">
-      <div class="col-md-12">
-        <h3 class="section-title"><span class="icon" viewBox="0 0 24 24"><path d="M4 4h16v2H4V4zm0 4h16v2H4V8zm0 4h16v2H4v-2zm0 4h16v2H4v-2z"/></span> Prompts Gerados</h3>
-        <div class="row g-3">
-          <div class="col-lg-4">
-            <div class="snes-card p-3">
-              <h5 class="text-success mb-3"><span class="icon" viewBox="0 0 24 24"><path d="M19 3h-1V2H5v2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 14V5l-6 3 6 3z"/></span> Narrativa</h5>
-              <textarea class="snes-textarea" id="narrativePrompt" rows="6" readonly></textarea>
-              <button class="snes-btn btn w-100 mt-2" style="font-size: 0.8rem;" onclick="copyPrompt('narrative')">
-                <span class="icon" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16H6V4h10v13z"/></span> Copiar
-              </button>
-            </div>
-          </div>
-          <div class="col-lg-4">
-            <div class="snes-card p-3">
-              <h5 class="text-info mb-3"><span class="icon" viewBox="0 0 24 24"><path d="M16 11v1h-6v6h-1v-6H5v-1h6V5h1v6h6z"/></span> Personagens</h5>
-              <textarea class="snes-textarea" id="characterPrompt" rows="6" readonly></textarea>
-              <button class="snes-btn btn w-100 mt-2" style="font-size: 0.8rem;" onclick="copyPrompt('character')">
-                <span class="icon" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16V5l-6 3 6 3z"/></span> Copiar
-              </button>
-            </div>
-          </div>
-          <div class="col-lg-4">
-            <div class="snes-card p-3">
-              <h5 class="text-warning mb-3"><span class="icon" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h4v-8h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-6v4a2 2 0 0 1-4 0v-4H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h10v6h2V4H6a2 2 0 0 0-2 2v10h2v-6h4z"/></span> Gameplay</h5>
-              <textarea class="snes-textarea" id="gameplayPrompt" rows="6" readonly></textarea>
-              <button class="snes-btn btn w-100 mt-2" style="font-size: 0.8rem;" onclick="copyPrompt('gameplay')">
-                <span class="icon" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16V5l-6 3 6 3z"/></span> Copiar
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div id="promptsSection" class="mt-4">
+      <textarea id="narrativePrompt" class="snes-textarea mb-2" rows="3" placeholder="Narrativa"></textarea>
+      <textarea id="characterPrompt" class="snes-textarea mb-2" rows="3" placeholder="Personagens"></textarea>
+      <textarea id="gameplayPrompt" class="snes-textarea mb-2" rows="3" placeholder="Gameplay"></textarea>
     </div>
+  </div>
 
-    <div id="gameConceptSection" class="row mt-4 d-none">
-      <div class="col-md-12">
-        <div class="snes-card p-4">
-          <h3 class="section-title text-warning"><span class="icon" viewBox="0 0 24 24"><path d="M1 21h22L11 3 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></span> Conceito do Jogo</h3>
-          <div id="gameConcept" class="alert alert-info"></div>
-          <button class="snes-btn btn mt-3" onclick="saveProject()"><span class="icon" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm0 16V5l-6 3 6 3z"/></span> Salvar Projeto</button>
-        </div>
-      </div>
-    </div>
-  </main>
+  <script>
+    function generateAll() {
+      console.log("Botão Gerar clicado!");
+      const title = document.getElementById('gameTitle').value;
+      const desc = document.getElementById('gameDescription').value;
 
-  <footer class="container py-3 text-center text-muted">
-    <small class="status-badge">GzLs Builder v1.0</small>
-    <span class="mx-2">|</span>
-    <small>Automatic SNES Game Creator</small>
-  </footer>
-
-  <script src="app.js"></script>
+      document.getElementById('narrativePrompt').value = `Narrativa para ${title}: ${desc}`;
+      document.getElementById('characterPrompt').value = `Personagens para ${title}`;
+      document.getElementById('gameplayPrompt').value = `Gameplay para ${title}`;
+      alert("Prompts gerados!");
+    }
+  </script>
 </body>
 </html>
