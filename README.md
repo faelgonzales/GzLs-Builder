@@ -102,13 +102,15 @@ npm run dev
 
 ## 🚀 Como Testar AGORA
 
-### Opção 1: Preview Web (mais rápido)
-Abra `index.html` no navegador OU rode:
+### Opção 1: Preview Web (mais rápido) - **ATALHO OFICIAL**
+**Dê um duplo clique no `index.html`** no explorador de arquivos, ou acesse:
+👉 http://localhost:3000
+
 ```bash
+# Ou pelo terminal:
 npx serve . -l 3000
-# Acesse: http://localhost:3000
 ```
-✅
+✅ Funciona 100% offline depois de abrir
 
 ### Opção 2: App Desktop Instalável
 
