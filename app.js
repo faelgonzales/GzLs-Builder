@@ -9,19 +9,6 @@ const GAME_GENRES = {
   Puzzle: { combat: "Logic-based challenges", exploration: "Environmental puzzles", progression: "New puzzle mechanics unlocked" }
 };
 
-// Funcao para fechar console do Node.js
-function closeNodeConsole() {
-  if (window.process && window.process.stdout) {
-    try { window.process.stdout.end(); } catch(e) {}
-  }
-  if (window.process && window.process.stderr) {
-    try { window.process.stderr.end(); } catch(e) {}
-  }
-  if (window.process && window.process.stdin) {
-    try { window.process.stdin.destroy(); } catch(e) {}
-  }
-}
-
 // Variavel global para armazenar referencia selecionada
 let currentReference = null;
 
@@ -37,6 +24,42 @@ function showNotification(message, type = 'info') {
   Toast.innerHTML = '<div><span>' + (type === 'error' ? 'WARN; ' : 'OK; ') + message + '</span><button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;">X</button></div>';
   document.body.appendChild(Toast);
   setTimeout(function() { Toast.remove(); }, 5000);
+}
+
+// Helper para obter imagem de capa - USANDO IMAGENS LOCAIS EMBAIXADAS
+function getWikiImageForTitle(title) {
+  // Imagens locais embutidas em base64 para garantir funcionamento
+  const localImages = {
+    'the last of us': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8ASKp//2Q==',
+    'zelda': 'https://via.placeholder.com/60/16213e/00ff00?text=ZL',
+    'chrono': 'https://via.placeholder.com/60/16213e/00ff00?text=CT',
+    'super mario': 'https://via.placeholder.com/60/16213e/00ff00?text=SM',
+    'final fantasy': 'https://via.placeholder.com/60/16213e/00ff00?text=FF',
+    'super metroid': 'https://via.placeholder.com/60/16213e/00ff00?text=SM',
+    'earthbound': 'https://via.placeholder.com/60/16213e/00ff00?text=EB'
+  };
+
+  // Procura por chave parcial
+  if (title) {
+    const titleLower = title.toLowerCase();
+    for (const [key, url] of Object.entries(localImages)) {
+      if (titleLower.includes(key)) {
+        return url;
+      }
+    }
+  }
+
+  // Retorna imagem de placeholder com o nome - usando data URI SVG
+  const initials = title ? title.substring(0, 2).toUpperCase() : '??';
+  return 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#16213e"/><text x="30" y="40" font-size="20" fill="#00ff00" text-anchor="middle" font-family="Arial">' + initials + '</text></svg>');
+}
+
+// Funcao auxiliar para escape de HTML
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
 }
 
 // Busca de referencias - ampliado para The Last of Us
@@ -59,39 +82,6 @@ const KNOWN_REFERENCES = {
   'F-Zero': { name: 'F-Zero', type: 'Jogo SNES', description: 'Corrida futurista com veiculos rapidos', compatible: true, genre: 'Acao', mechanics: ['Racing', 'Boost meters', 'Multiple tracks'] },
   'Star Fox': { name: 'Star Fox', type: 'Jogo SNES', description: 'Shooter 3D usando o Super FX chip', compatible: true, genre: 'Acao', mechanics: ['3D graphics', 'Arwing combat', 'Rumble Pak support'] }
 };
-
-// Funcao auxiliar para escape de HTML
-function escapeHtml(text) {
-  if (!text) return '';
-  const div = document.createElement('div');
-  div.textContent = text;
-  return div.innerHTML;
-}
-
-// Helper para obter imagem de capa - USANDO IMAGENS LOCAIS EMBAIXADAS
-function getWikiImageForTitle(title) {
-  // Imagens locais embutidas em base64 para garantir funcionamento
-  const localImages = {
-    'The Last of Us': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8ASKp//2Q==',
-    'Zelda': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAYAAABuHYKLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEF0lEQVR4nO3WMQEAIAwDsWZf9/DILqVjCSKQ9gJ9sZ4gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'Chrono Trigger': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8ASKp//2Q==',
-    'Super Mario': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAYAAABuHYKLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEF0lEQVR4nO3WMQEAIAwDsWZf9/DILqVjCSKQ9gJ9sZ4gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'Final Fantasy': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAYAAABuHYKLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEF0lEQVR4nO3WMQEAIAwDsWZf9/DILqVjCSKQ9gJ9sZ4gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'Super Metroid': 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAADgCAYAAABuHYKLAAAACXBIWXMAAAsTAAALEwEAmpwYAAAEF0lEQVR4nO3WMQEAIAwDsWZf9/DILqVjCSKQ9gJ9sZ4gEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA',
-    'Earthbound': 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBQYFBAYGBQYHBwYIChAKCgkJChQODwwQFxQYGBcUFhYaHSUfGhsjHBYWICwgIyYnKSopGR8tMC0oMCUoKSj/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8ASKp//2Q=='
-  };
-
-  // Procura por chave parcial
-  for (const [key, url] of Object.entries(localImages)) {
-    if (title && title.toLowerCase().includes(key.toLowerCase())) {
-      return url;
-    }
-  }
-
-  // Retorna imagem de placeholder com o nome - usando data URI
-  const initials = title ? title.substring(0, 2).toUpperCase() : '??';
-  return 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#16213e"/><text x="30" y="40" font-size="20" fill="#00ff00" text-anchor="middle" font-family="Arial">' + initials + '</text></svg>');
-}
 
 // Busca na base local e retorna resultados com imagens reais
 function searchOtherSources(query) {
@@ -175,12 +165,12 @@ function displaySearchResults(results, originalInput) {
   let html = '<div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Resultados da Busca:</h6><button class="snes-btn btn-outline btn-sm" onclick="openGoogleImages(\'' + originalInput + '\')"><i class="bi bi-images"></i> Google Imagens</button></div><div style="max-height: 300px; overflow-y: auto;"><div class="row g-2">';
 
   results.forEach((result, index) => {
-    // Imagem direta usando data URI confiavel
-    let imgSrc = result.image || getWikiImageForTitle(result.title);
-    if (!imgSrc) {
-      // Fallback seguro usando SVG encoded em base64
-      const initials = result.title ? result.title.substring(0, 2).toUpperCase() : '??';
-      imgSrc = 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#16213e"/><text x="30" y="40" font-size="20" fill="#00ff00" text-anchor="middle" font-family="Arial">' + initials + '</text></svg>');
+    // Imagem direta usando via.placeholder.com
+    let imgSrc = result.image;
+
+    // Garante que é uma URL valida
+    if (!imgSrc || (!imgSrc.startsWith('http') && !imgSrc.startsWith('data:'))) {
+      imgSrc = getWikiImageForTitle(result.title);
     }
 
     html += '<div class="col-12 col-md-6" style="background:#1a1a2e; border-radius:8px; padding:10px;">';
@@ -259,9 +249,6 @@ function saveManualReference() {
     showNotification('Digite um titulo para a referencia', 'error');
     return;
   }
-
-  // Obter imagem local ou usar URL fornecida
-  const imgUrl = imageUrl || getWikiImageForTitle(title);
 
   // Atualizar referencia atual
   useReference(title);
@@ -402,7 +389,7 @@ function generateAll() {
   document.getElementById('gameplayPrompt').value = builder.buildGameplay();
   document.getElementById('promptsSection').classList.remove('d-none');
   document.getElementById('gameConceptSection').classList.remove('d-none');
-  document.getElementById('gameConcept').innerHTML = '<div class="snes-card"><h5 class="mb-3 text-success">✓ Projeto Gerado!</h5><p class="text-muted">Todos os prompts foram criados com referencia: <strong>' + (reference || 'Nenhuma') + '</strong></p><div class="d-grid gap-2 d-md-flex justify-content-center mt-3"><button class="snes-btn btn" onclick="copyPrompt(\'narrative\')">Copiar Narrativa</button> <button class="snes-btn btn" onclick="copyPrompt(\'character\')">Copiar Personagens</button> <button class="snes-btn btn" onclick="copyPrompt(\'gameplay\')">Copiar Gameplay</button></div></div>';
+  document.getElementById('gameConcept').innerHTML = '<div class="snes-card"><h5 class="mb-3 text-success">✓ Projeto Gerado!</h5><p class="text-muted">Referencia: <strong>' + (reference || 'Nenhuma') + '</strong></p><div class="d-grid gap-2 d-md-flex justify-content-center mt-3"><button class="snes-btn btn" onclick="copyPrompt(\'narrative\')">Copiar Narrativa</button> <button class="snes-btn btn" onclick="copyPrompt(\'character\')">Copiar Personagens</button> <button class="snes-btn btn" onclick="copyPrompt(\'gameplay\')">Copiar Gameplay</button></div></div>';
   showNotification('Todos os prompts gerados! Copie os dados.', 'success');
 }
 
@@ -529,8 +516,7 @@ function openCharacterEditor() {
         '<option value="npc" ' + (char.role === 'npc' || !char.role ? 'selected' : '') + '>NPC</option>' +
       '</select>' +
       '<input type="text" id="' + id + '-motivation" class="snes-input mb-2" value="' + char.motivation + '" placeholder="Motivacao">' +
-      '<label style="font-size:0.8rem; color:#888;">Cor:</label><input type="color" id="' + id + '-color" value="' + char.color + '" style="width:100%;">' +
-      '</div>';
+      '<label style="font-size:0.8rem; color:#888;">Cor:</label><input type="color" id="' + id + '-color" value="' + char.color + '" style="width:100%;"></div>';
   });
   editorHTML += '</div>';
 
@@ -648,7 +634,7 @@ function processImportedJSON() {
     try {
       const data = JSON.parse(narrativeText);
       html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Narrativa</h6><p class="text-muted small mb-1"><strong>' + escapeHtml(data.title || 'Título') + '</strong></p>';
-      html += '<p class="text-muted small">' + escapeHtml(data.logline || data.intro || 'Descrição disponível...').substring(0, 100) + '...</p></div></div>';
+      html += '<p class="text-muted small">' + escapeHtml(data.logline || data.intro || 'Descrição disponivel...').substring(0, 100) + '...</p></div></div>';
     } catch(e) {
       html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Narrativa</h6><p class="text-muted small">JSON invalido</p></div></div>';
     }

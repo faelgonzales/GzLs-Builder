@@ -84,7 +84,7 @@ npx serve . -l 3000
 |-------|--------|----------------|
 | Buscar "The Last of Us" | ✅ | Aparece resultado com imagem e botão "Usar Esta" (sem botão Editar) |
 | Buscar "Zelda" | ✅ | Encontra com thumbnail e confirmação |
-| Buscar referencia desconhecida | ✅ | Aparece placeholder com opção "Entrada Manual" |
+| Buscar referencia desconhecida | ✅ | Aparece placeholder com botão "Usar Esta" e "Entrada Manual" |
 | Clicar "Google Imagens" | ✅ | Abre nova aba com busca por imagens |
 | Clicar "Usar Esta" | ✅ | Adiciona referencia ao projeto |
 | Gerar prompts | ✅ | 3 textareas preenchidas |
@@ -217,7 +217,7 @@ GzLs-Builder/
    - Título e descrição
    - Botão "Usar Esta" (sem botão Editar para referencias conhecidas)
 4. Clique "Usar Esta" - o sistema confirma: "Referencia: The Last of Us"
-    - ⚠️ Botão "Editar Manualmente" aparece apenas para referencias desconhecidas
+    - ⚠️ Botão "Editar Manualmente" SÓ aparece para referencias desconhecidas
 5. Preencha:
    - Título: "Sobreviventes de Santos"
    - Gênero: "Aventura"
@@ -228,11 +228,11 @@ GzLs-Builder/
 ### Fluxo Manual Alternativo:
 1. Busque uma referencia desconhecida (ex: "Subnautica")
 2. Veja: "Nenhum resultado encontrado" com botão "Usar Esta" e "Entrada Manual"
-3. Clique "Entrada Manual"
+3. Clique "Usar Esta" para usar como placeholder, OU "Entrada Manual" para customizar
 4. Preencha:
    - Título: [nome da referencia]
    - Descrição: [sua descricao]
-   - URL da Imagem: [link da imagem ou deixe vazio para imagem aleatória]
+   - URL da Imagem: [link da imagem ou deixe vazio para placeholder]
 5. Clique "Salvar" - referencia é adicionada
 
 ### Resultado Esperado:
