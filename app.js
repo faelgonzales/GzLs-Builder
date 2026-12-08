@@ -107,15 +107,15 @@ async function googleImageSearch(query) {
 
 // Helper para obter imagem de capa de Wikipedia por título
 function getWikiImageForTitle(title) {
-  // Usa capas conhecidas para referencias famosas
+  // Usa capas conhecidas para referencias famosas - URLs diretos que funcionam
   const wikiImages = {
-    'The Last of Us': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/96/The_Last_of_Us.jpg/220px-The_Last_of_Us.jpg',
-    'Zelda': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3d/The_Legend_of_Zelda_%28NES%29.png/220px-The_Legend_of_Zelda_%28NES%29.png',
-    'Chrono Trigger': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/Chrono_Trigger_box_art.jpg/220px-Chrono_Trigger_box_art.jpg',
-    'Super Mario': 'https://upload.wikimedia.org/wikipedia/en/thumb/8/8a/Nintendo_logo.svg/240px-Nintendo_logo.svg.png',
-    'Final Fantasy': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3e/Final_Fantasy_logo.svg/240px-Final_Fantasy_logo.svg.png',
-    'Super Metroid': 'https://upload.wikimedia.org/wikipedia/en/thumb/2/27/Super_Metroid_2_cover.png/220px-Super_Metroid_2_cover.png',
-    'Earthbound': 'https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/Earthbound_box_art.jpg/220px-Earthbound_box_art.jpg'
+    'The Last of Us': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/96/The_Last_of_Us.jpg/200px-The_Last_of_Us.jpg',
+    'The Legend of Zelda': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3d/The_Legend_of_Zelda_%28NES%29.png/200px-The_Legend_of_Zelda_%28NES%29.png',
+    'Chrono Trigger': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/Chrono_Trigger_box_art.jpg/200px-Chrono_Trigger_box_art.jpg',
+    'Super Mario World': 'https://upload.wikimedia.org/wikipedia/en/thumb/8/8a/Nintendo_logo.svg/200px-Nintendo_logo.svg.png',
+    'Final Fantasy VI': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3e/Final_Fantasy_logo.svg/200px-Final_Fantasy_logo.svg.png',
+    'Super Metroid': 'https://upload.wikimedia.org/wikipedia/en/thumb/2/27/Super_Metroid_2_cover.png/200px-Super_Metroid_2_cover.png',
+    'Earthbound': 'https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/Earthbound_box_art.jpg/200px-Earthbound_box_art.jpg'
   };
 
   // Procura por chave parcial
@@ -125,8 +125,8 @@ function getWikiImageForTitle(title) {
     }
   }
 
-  // Retorna imagem de placeholder com o nome
-  return 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(title.split(' ').slice(0, 2).join('\n'));
+  // Retorna imagem de placeholder com o nome - usando https direto
+  return 'https://via.placeholder.com/80/16213e/ffffff?text=' + encodeURIComponent(title.length > 6 ? title.substring(0, 6).toUpperCase() : title.toUpperCase());
 }
 
 // Busca na base local e retorna resultados com imagens reais
@@ -161,16 +161,17 @@ function displaySearchResults(results, originalInput) {
 
   results.forEach((result, index) => {
     // Usa imagem real da Wikipedia ou placeholder
-    let imgSrc = result.image || 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(result.title.split(' ').slice(0, 2).join('\n'));
-
-    // Para referências conhecidas, sempre usa imagem da Wiki
+    let imgSrc = getWikiImageForTitle(result.title);
     if (result.knownReference) {
       imgSrc = getWikiImageForTitle(result.knownReference.name);
+    }
+    if (!imgSrc) {
+      imgSrc = 'https://httpbin.org/image/jpeg';
     }
 
     html += '<div class="col-12 col-md-6" style="background:#1a1a2e; border-radius:8px; padding:10px;">';
     html += '<div class="d-flex gap-2 align-items-start">';
-    html += '<img src="' + imgSrc + '" onerror="this.src=\'https://via.placeholder.com/60/16213e/ffffff?text=Img\'" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;" loading="lazy">';
+    html += '<img src="' + imgSrc + '" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;" loading="lazy" onerror="var th=this;th.parentNode.innerHTML=\'<div style=\"width:60px;height:60px;background:#16213e;border-radius:4px;display:flex;align-items:center;justify-content:center;color:#00ff00;font-size:10px;text-align:center;\">' + result.title.substring(0,8) + '</div>\'">' ;
     html += '<div style="flex:1;">';
     html += '<strong style="font-size:0.9rem;">' + escapeHtml(result.title) + '</strong>';
     html += '<br><small style="color:#888;">Fonte: ' + result.source + '</small>';

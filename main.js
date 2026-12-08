@@ -30,15 +30,27 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: false,
       webSecurity: false,
-      allowRunningInsecureContent: true
+      allowRunningInsecureContent: true,
+      experimentalFeatures: true
     }
   });
 
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
-  if (process.env.NODE_ENV === 'development') {
-    mainWindow.webContents.openDevTools();
+  // Fecha DevTools automaticamente quando o app iniciar
+  mainWindow.webContents.on('did-finish-load', () => {
+    if (process.env.NODE_ENV === 'development') {
+      mainWindow.webContents.closeDevTools();
+    }
+  });
+
+  // Fecha console do Node.js
+  if (process.stdout.isTTY) {
+    process.stdout.write('');
+  }
+  if (process.stderr.isTTY) {
+    process.stderr.write('');
   }
 }
 
