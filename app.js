@@ -160,22 +160,33 @@ function displaySearchResults(results, originalInput) {
   let html = '<div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Resultados da Busca:</h6><button class="snes-btn btn-outline btn-sm" onclick="openGoogleImages(\'' + originalInput + '\')"><i class="bi bi-images"></i> Google Imagens</button></div><div style="max-height: 300px; overflow-y: auto;"><div class="row g-2">';
 
   results.forEach((result, index) => {
-    // Usa imagem do placeholder como fallback seguro
-    const imgSrc = result.image && result.image.startsWith('http')
-      ? result.image
-      : 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(result.title.split(' ').slice(0, 2).join('\n'));
+    // Usa imagem real da Wikipedia ou placeholder
+    let imgSrc = result.image || 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(result.title.split(' ').slice(0, 2).join('\n'));
+
+    // Para referências conhecidas, sempre usa imagem da Wiki
+    if (result.knownReference) {
+      imgSrc = getWikiImageForTitle(result.knownReference.name);
+    }
 
     html += '<div class="col-12 col-md-6" style="background:#1a1a2e; border-radius:8px; padding:10px;">';
     html += '<div class="d-flex gap-2 align-items-start">';
-    html += '<img src="' + imgSrc + '" onerror="this.src=\'https://via.placeholder.com/60/16213e/ffffff?text=Img\'" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;">';
+    html += '<img src="' + imgSrc + '" onerror="this.src=\'https://via.placeholder.com/60/16213e/ffffff?text=Img\'" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;" loading="lazy">';
     html += '<div style="flex:1;">';
     html += '<strong style="font-size:0.9rem;">' + escapeHtml(result.title) + '</strong>';
     html += '<br><small style="color:#888;">Fonte: ' + result.source + '</small>';
     html += '<br><small style="color:#aaa; font-size:0.8rem;">' + escapeHtml(result.description).substring(0, 80) + '...</small>';
     html += '</div></div>';
     html += '<div class="mt-2" style="display:flex; gap:0.5rem;">';
-    html += '<button class="snes-btn btn-sm" onclick="confirmResult(' + index + ')">Usar Esta</button>';
-    html += '<button class="snes-btn btn-outline btn-sm" onclick="editManually(\'' + escapeHtml(result.title) + '\', \'' + escapeHtml(result.description) + '\')"><i class="bi bi-pencil"></i> Editar</button>';
+
+    // Para referências conhecidas, mostra apenas "Usar Esta"
+    if (result.knownReference) {
+      html += '<button class="snes-btn btn-sm" onclick="confirmResult(' + index + ')">Usar Esta</button>';
+    } else {
+      // Para resultados Wikipedia ou placeholder, mostra ambas as opções
+      html += '<button class="snes-btn btn-sm" onclick="confirmResult(' + index + ')">Usar Esta</button>';
+      html += '<button class="snes-btn btn-outline btn-sm" onclick="editManually(\'' + escapeHtml(result.title) + '\', \'' + escapeHtml(result.description) + '\')"><i class="bi bi-pencil"></i> Editar</button>';
+    }
+
     html += '</div></div>';
   }, this);
 
