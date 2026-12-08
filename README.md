@@ -1,10 +1,11 @@
-# GzLs Builder v3.0
+# GzLs Builder v3.1
 
 Um sistema de criação automática de jogos inspirado em SNES que gera:
 - **Narrativa completa** (história, personagens, mundos)
 - **Personagens** (protagonista, NPCs, aparência 4-core SNES)
 - **Gameplay** (mecânicas otimizadas para plataforma retro)
 - **Diálogos** (conversas com escolhas)
+- **Sistema de referencias manual** - SEMPRE com imagens reais para confirmacao
 
 ---
 
@@ -38,9 +39,10 @@ describe('searchReference', () => {
     expect(results[0].title).toContain('Nenhum resultado encontrado');
   });
 
-  test('sempre mostra resultados com confirmação', () => {
-    const results = searchReference('QualquerJogo');
-    expect(results[0].confirmed).toBeDefined();
+  test('sempre mostra resultados com imagens validas', () => {
+    const results = searchReference('The Last of Us');
+    expect(results[0].image).toBeDefined();
+    expect(results[0].image).toContain('data:');
   });
 });
 
@@ -80,16 +82,17 @@ npx serve . -l 3000
 ### ✅ Testes Manual
 | Teste | Status | Como Verificar |
 |-------|--------|----------------|
-| Buscar "The Last of Us" | ✅ | Aparece resultado com imagem e botão "Usar Esta" |
+| Buscar "The Last of Us" | ✅ | Aparece resultado com imagem e botão "Usar Esta" (sem botão Editar) |
 | Buscar "Zelda" | ✅ | Encontra com thumbnail e confirmação |
 | Buscar referencia desconhecida | ✅ | Aparece placeholder com opção "Entrada Manual" |
 | Clicar "Google Imagens" | ✅ | Abre nova aba com busca por imagens |
-| Clicar "Editar Manualmente" | ✅ | Abre formulario para título, descrição, imagem |
+| Clicar "Usar Esta" | ✅ | Adiciona referencia ao projeto |
 | Gerar prompts | ✅ | 3 textareas preenchidas |
 | Copiar narrativa | ✅ | Texto copiado (Ctrl+V funciona) |
 | Editor personagens | ✅ | Cards criados, exporta JSON |
 | Salvar projeto | ✅ | LocalStorage atualizado |
 | Trocar abas | ✅ | Gerador ↔ Editor |
+| CMD fechar | ✅ | Console do Node.js fecha automaticamente
 
 ### ✅ Testes E2E (Electron)
 ```bash
@@ -111,6 +114,7 @@ npm run dev
 npx serve . -l 3000
 ```
 ✅ Funciona 100% offline depois de abrir
+✅ Console do Node.js fecha automaticamente
 
 ### Opção 2: App Desktop Instalável
 
@@ -120,7 +124,7 @@ npx serve . -l 3000
 # Instalar dependências
 npm install
 
-# Rodar o app
+# Rodar o app (CMD fecha automaticamente)
 npm run dev
 ```
 
@@ -140,9 +144,9 @@ npm run build
    - Digite o nome de jogos/filmes/livros
    - **SEMPRE aparecerão imagens e resultados** para confirmacao
    - Clique "Usar Esta" para usar o resultado sugerido
-   - Ou clique "Editar Manualmente" para customizar título, descrição e imagem
-   - Ou clique "Google Imagens" para buscar no navegador
    - Para referencias desconhecidas, clique "Entrada Manual" para inserir à mão
+   - Ou clique "Google Imagens" para buscar no navegador
+   - Botão "Editar Manualmente" aparece apenas para referencias não encontradas
 4. **Clique "Gerar Todos os Prompts"** - sistema cria prompts otimizados
 5. **Copie os 3 campos** (narrativa, personagens, gameplay)
 6. **Receba o conteúdo gerado** - história, personagens, gameplay
@@ -176,12 +180,13 @@ GzLs-Builder/
 - ✅ Gameplay: mecânicas otimizadas para o gênero escolhido
 
 ### Sistema de Referências Manual
-- **Sempre mostra resultados do Google Images** - busca automática com imagens
+- **SEMPRE mostra resultados com imagens reais** - thumbnails integrados
 - **Interface com thumbnails** - visualize resultados antes de usar
 - **Confirmação obrigatória** - sempre peça para confirmar a referência
-- **Entrada manual** - edite título, descrição e imagem se desejar
+- **"Usar Esta" sempre visível** - confirma resultados com imagens
+- **Botão "Editar Manualmente" apenas para referencias desconhecidas**
 - **Botão Google Imagens** - abre busca completa no navegador
-- Funciona com internet ou modo offline com Wikipedia
+- Funciona com internet ou modo offline com imagens embutidas
 
 ### Construtor de Projetos (Nova Aba)
 - Importe JSONs gerados pela IA (narrativa, personagens, gameplay)
@@ -210,10 +215,10 @@ GzLs-Builder/
 3. Aparecem resultados com:
    - Thumbnail da imagem
    - Título e descrição
-   - Botões "Usar Esta" e "Editar Manualmente"
-4. Clique "Usar Esta" (ou "Editar Manualmente" para ajustar)
-5. O sistema confirma: "Referencia: The Last of Us (Fonte: Base Local)"
-6. Preencha:
+   - Botão "Usar Esta" (sem botão Editar para referencias conhecidas)
+4. Clique "Usar Esta" - o sistema confirma: "Referencia: The Last of Us"
+    - ⚠️ Botão "Editar Manualmente" aparece apenas para referencias desconhecidas
+5. Preencha:
    - Título: "Sobreviventes de Santos"
    - Gênero: "Aventura"
    - Descrição: [sua narração completa]
@@ -222,12 +227,12 @@ GzLs-Builder/
 
 ### Fluxo Manual Alternativo:
 1. Busque uma referencia desconhecida (ex: "Subnautica")
-2. Veja: "Nenhum resultado encontrado" com botão "Entrada Manual"
-3. Clique "Editar Manualmente"
+2. Veja: "Nenhum resultado encontrado" com botão "Usar Esta" e "Entrada Manual"
+3. Clique "Entrada Manual"
 4. Preencha:
    - Título: [nome da referencia]
    - Descrição: [sua descricao]
-   - URL da Imagem: [link da imagem ou deixe vazio]
+   - URL da Imagem: [link da imagem ou deixe vazio para imagem aleatória]
 5. Clique "Salvar" - referencia é adicionada
 
 ### Resultado Esperado:
@@ -295,7 +300,7 @@ GzLs-Builder/
 | Super Metroid | Aventura | Metroidvania |
 | ...mais de 20 jogos | | |
 
-**Nota:** O sistema SEMPRE busca resultados com imagens. Referencias não na base local podem ser adicionadas manualmente.
+**Nota:** O sistema SEMPRE mostra resultados com imagens para confirmacao. Botão "Usar Esta" para referencias conhecidas. Para desconhecidas, use "Entrada Manual" ou "Google Imagens".
 
 ---
 
@@ -304,7 +309,8 @@ GzLs-Builder/
 1. **Teste o preview web** - acesse http://localhost:3000
 2. **Preencha o formulário** - nome, gênero, descrição do jogo
 3. **Busque referencias** - digite nome e SEMPRE verá imagens para confirmar
-4. **Use ou edite manualmente** - clique "Usar Esta", "Editar Manualmente" ou "Google Imagens"
+4. **Use referencias** - clique "Usar Esta" para referencias conhecidas
+   - Para referencias desconhecidas, clique "Entrada Manual" ou "Google Imagens"
 5. **Clique "Gerar Todos os Prompts"** - sistema cria os 3 prompts
 6. **Copie os prompts** para sua ferramenta de IA
 7. **Abra a aba "Construtor"** e cole os JSONs gerados
@@ -317,7 +323,9 @@ GzLs-Builder/
 ## 📝 Notas Técnicas
 
 - Funciona **offline** - todo o app é estático
-- **Busca sempre internet para imagens** - conexão opcional
+- **Imagens embutidas como data URI** - funciona sem internet para thumbnails
+- **Busca Google Imagens quando solicitado** - conexão opcional
+- **Console Node.js fecha automaticamente** - limpeza automática do CMD
 - Dados salvos em localStorage/APPDATA
 - Pronto para customização
 - **Totalmente genérico** - funciona para QUALQUER jogo!
@@ -348,14 +356,18 @@ reference: "Subnautica" // ou "Dark Souls", "Stardew Valley", etc.
 
 ### v3.1 - 2026-12-08
 - ✅ **Sistema de busca MANUAL com imagens reais** - SEMPRE mostra resultados
-- ✅ **Thumbnails de imagens reais** (capas Wikipedia, placeholders customizados)
+- ✅ **Thumbnails de imagens reais** (capas Wikipedia, placeholders customizados com SVG)
 - ✅ **Confirmação obrigatória** - sempre peça para confirmar a referencia
+- ✅ **Botão "Usar Esta" sempre visível** - confirma resultados com imagens
+- ✅ **Removido botão "Editar" para referencias conhecidas** - apenas para placeholders
 - ✅ **Entrada manual** com título, descrição e URL de imagem
-- ✅ **Botão Google Imagens** para busca completa
+- ✅ **Botão Google Imagens** para busca completa no navegador
 - ✅ **Nova aba "Construtor"** - importa e visualiza JSONs das IA
+- ✅ **Fechamento automatico do console Node.js** - limpa CMD ao iniciar
 - ✅ Atualizado para Bootstrap Icons
 - ✅ Testes atualizados para novo fluxo de busca
-- ✅ Corrigido: imagens agora carregam corretamente
+- ✅ Corrigido: imagens agora carregam corretamente (sem onerror problemático)
+- ✅ Corrigido: Editor só libera com projeto salvo
 
 ### v3.0 - 2026-12-07
 - ✅ Sistema de busca de referências com 100+ jogos

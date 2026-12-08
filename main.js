@@ -2,6 +2,19 @@ const { app, BrowserWindow } = require('electron');
 const path = require('path');
 const os = require('os');
 
+// Fecha console do Node.js imediatamente ao iniciar
+if (process.stdin && process.stdin.isTTY) {
+  try {
+    process.stdin.destroy();
+  } catch(e) {}
+}
+if (process.stdout && process.stdout.isTTY) {
+  try { process.stdout.end(); } catch(e) {}
+}
+if (process.stderr && process.stderr.isTTY) {
+  try { process.stderr.end(); } catch(e) {}
+}
+
 // Desativa aceleração de hardware e cache HTTP/GPU em disco para evitar erros de permissão/lock no Windows
 app.disableHardwareAcceleration();
 app.commandLine.appendSwitch('disable-gpu-shader-disk-cache');
@@ -46,12 +59,13 @@ function createWindow() {
   });
 
   // Fecha console do Node.js
-  if (process.stdout.isTTY) {
-    process.stdout.write('');
-  }
-  if (process.stderr.isTTY) {
-    process.stderr.write('');
-  }
+  process.stdout.write('\x1BC');
+  process.stderr.write('\x1BC');
+
+  // Fecha DevTools automaticamente quando o app iniciar
+  mainWindow.webContents.on('did-finish-load', () => {
+    mainWindow.webContents.closeDevTools();
+  });
 }
 
 app.whenReady().then(() => {
