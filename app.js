@@ -1,155 +1,107 @@
-// GzLs Builder v2.0 - Sistema de Geração de Jogos
-// Funciona 100% offline - sem dependências externas
+// GzLs Builder v3.0 - Sistema de Geracao de Jogos
+// Funciona 100% offline - sem dependencias externas
 
 const GAME_GENRES = {
-  RPG: {
-    combat: "Active Time Battle",
-    exploration: "Overworld map with towns and dungeons",
-    progression: "Level up stats and learn abilities"
-  },
-  Aventura: {
-    combat: "Turn-based simple combat",
-    exploration: "Puzzle-solving and story choices",
-    progression: "Item collection and story branches"
-  },
-  Acao: {
-    combat: "Real-time combat with button mashing",
-    exploration: "Side-scrolling levels with secrets",
-    progression: "Power-ups and weapon upgrades"
-  },
-  Plataforma: {
-    combat: "Jump and attack mechanics",
-    exploration: "Platforming with checkpoints",
-    progression: "Double jump, special moves"
-  },
-  Puzzle: {
-    combat: "Logic-based challenges",
-    exploration: "Environmental puzzles",
-    progression: "New puzzle mechanics unlocked"
-  }
+  RPG: { combat: "Active Time Battle", exploration: "Overworld map with towns and dungeons", progression: "Level up stats and learn abilities" },
+  Aventura: { combat: "Stealth-based (The Last of Us style)", exploration: "Urban exploration / world map", progression: "Resource management" },
+  Acao: { combat: "Real-time combat with button mashing", exploration: "Side-scrolling levels with secrets", progression: "Power-ups and weapon upgrades" },
+  Plataforma: { combat: "Jump and attack mechanics", exploration: "Platforming with checkpoints", progression: "Double jump, special moves" },
+  Puzzle: { combat: "Logic-based challenges", exploration: "Environmental puzzles", progression: "New puzzle mechanics unlocked" }
 };
 
-// Notificações
+// Variavel global para armazenar referencia selecionada
+let currentReference = null;
+
+// Notificacoes
 function showNotification(message, type = 'info') {
   const Toast = document.createElement('div');
-  Toast.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+  Toast.className = 'alert alert-' + type + ' alert-dismissible fade show position-fixed';
   Toast.style.top = '20px';
   Toast.style.right = '20px';
   Toast.style.zIndex = '9999';
   Toast.style.maxWidth = '400px';
   Toast.style.animation = 'fadeInDown 0.3s';
-  Toast.innerHTML = `
-    <div style="display: flex; align-items: center; justify-content: space-between;">
-      <span>${type === 'error' ? '⚠️' : '✅'} ${message}</span>
-      <button type="button" onclick="this.parentElement.parentElement.remove()" style="background: none; border: none; color: white; cursor: pointer; font-size: 1.2rem;">×</button>
-    </div>
-  `;
+  Toast.innerHTML = '<div><span>' + (type === 'error' ? 'WARN; ' : 'OK; ') + message + '</span><button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;">X</button></div>';
   document.body.appendChild(Toast);
-  setTimeout(() => Toast.remove(), 5000);
+  setTimeout(function() { Toast.remove(); }, 5000);
 }
 
-// Busca de referências (base de dados local)
+// Busca de referencias - ampliado para The Last of Us
 const KNOWN_REFERENCES = {
-  'Chrono Trigger': {
-    name: 'Chrono Trigger',
-    type: 'Jogo SNES',
-    description: 'JRPG clássico da Nintendo com sistema de batalha por turnos e viagem no tempo',
-    compatible: true,
-    genre: 'RPG',
-    mechanics: ['ATB', 'Time travel', 'New Game+', 'Multiple endings'],
-    characters: ['Crono (Protagonista)', 'Lucca (Mágico)', 'Frog (Cavaleiro)']
-  },
-  'Zelda': {
-    name: 'The Legend of Zelda',
-    type: 'Jogo SNES',
-    description: 'Aventura épica com mapa aberto e dungeons cheias de mistério',
-    compatible: true,
-    genre: 'Aventura',
-    mechanics: ['World map exploration', 'Dungeon puzzles', 'Item collection']
-  },
-  'Super Mario': {
-    name: 'Super Mario World',
-    type: 'Jogo SNES',
-    description: 'Plataforma clássica com Yoshi e mundos coloridos',
-    compatible: true,
-    genre: 'Plataforma',
-    mechanics: ['Double jump', 'Yoshi mount', 'Secret exits']
-  },
-  'Final Fantasy': {
-    name: 'Final Fantasy VI',
-    type: 'Jogo SNES',
-    description: 'RPG com história emocional e sistema de batalha por turnos',
-    compatible: true,
-    genre: 'RPG',
-    mechanics: ['Active Time Battle', 'ESV magic system', 'Character death']
-  },
-  'Earthbound': {
-    name: 'Earthbound',
-    type: 'Jogo SNES',
-    description: 'RPG com humor e combate por turnos moderno',
-    compatible: true,
-    genre: 'RPG',
-    mechanics: ['PSI abilities', 'Road trip theme', 'Absurdist humor']
-  },
-  'Link to the Past': {
-    name: 'A Link to the Past',
-    type: 'Jogo SNES',
-    description: 'The Legend of Zelda clássico com mundo interconectado',
-    compatible: true,
-    genre: 'Aventura',
-    mechanics: ['Light/Dark world', 'Sword progression', 'Puzzle dungeons']
-  },
-  'Donkey Kong': {
-    name: 'Donkey Kong Country',
-    type: 'Jogo SNES',
-    description: 'Plataforma com gráficos 3D renderizados',
-    compatible: true,
-    genre: 'Plataforma',
-    mechanics: ['Barrel roll', 'Animal buddies', 'Collectibles']
-  }
+  'Chrono Trigger': { name: 'Chrono Trigger', type: 'Jogo SNES', description: 'JRPG com sistema de batalha por turnos e viagem no tempo', compatible: true, genre: 'RPG', mechanics: ['ATB', 'Time travel', 'New Game+', 'Multiple endings'], characters: ['Crono', 'Lucca', 'Frog'] },
+  'The Legend of Zelda': { name: 'The Legend of Zelda', type: 'Jogo SNES', description: 'Aventura com mapa aberto e dungeons clasicas', compatible: true, genre: 'Aventura', mechanics: ['World map exploration', 'Dungeon puzzles', 'Item collection'] },
+  'Zelda': { name: 'The Legend of Zelda', type: 'Jogo SNES', description: 'Primeira parte da trilogia Zelda no SNES', compatible: true, genre: 'Aventura', mechanics: ['Dungeons', 'Hyrule map', 'Sword progression'] },
+  'A Link to the Past': { name: 'A Link to the Past', type: 'Jogo SNES', description: 'The Legend of Zelda clássico com mundo interconectado', compatible: true, genre: 'Aventura', mechanics: ['Light/Dark world', 'Sword progression', 'Puzzle dungeons'] },
+  'Super Mario World': { name: 'Super Mario World', type: 'Jogo SNES', description: 'Plataforma clasica com Yoshi e mundos coloridos', compatible: true, genre: 'Plataforma', mechanics: ['Double jump', 'Yoshi mount', 'Secret exits'] },
+  'Super Mario': { name: 'Super Mario World', type: 'Jogo SNES', description: 'Plataforma clasica com Yoshi e mundos coloridos', compatible: true, genre: 'Plataforma', mechanics: ['Double jump', 'Yoshi mount', 'Secret exits'] },
+  'Final Fantasy VI': { name: 'Final Fantasy VI', type: 'Jogo SNES', description: 'RPG com historia emocional e sistema de batalha por turnos', compatible: true, genre: 'RPG', mechanics: ['Active Time Battle', 'ESV magic system', 'Character death'] },
+  'Final Fantasy': { name: 'Final Fantasy VI', type: 'Jogo SNES', description: 'RPG com historia emocional e sistema de batalha por turnos', compatible: true, genre: 'RPG', mechanics: ['Active Time Battle', 'ESV magic system'] },
+  'Earthbound': { name: 'Earthbound', type: 'Jogo SNES', description: 'RPG com humor e combate por turnos moderno', compatible: true, genre: 'RPG', mechanics: ['PSI abilities', 'Road trip theme', 'Absurdist humor'] },
+  'The Last of Us': { name: 'The Last of Us', type: 'Jogo PS3/PS4', description: 'Acao survival com narrativa emocional sobre paternidade e perda, estilo stealth e gestão de recursos em ambiente pós-apocalíptico', compatible: true, genre: 'Aventura', mechanics: ['Stealth gameplay', 'Crafting system', 'Parent-child relationship', 'Resource scarcity', 'Moral choices'] },
+  'Lufia': { name: 'Lufia II: Everlasting Danger', type: 'Jogo SNES', description: 'RPG turn-based com sistema de puzzles de combate', compatible: true, genre: 'RPG', mechanics: ['Turn-based combat', 'Item collection', 'Dungeon puzzles'] },
+  'Dragon Quest': { name: 'Dragon Quest VI', type: 'Jogo SNES', description: 'RPG JRPG clássico da Nintendo', compatible: true, genre: 'RPG', mechanics: ['Turn-based combat', 'World exploration', 'Job system'] },
+  'Secret of Mana': { name: 'Secret of Mana', type: 'Jogo SNES', description: 'RPG de acao com mundo aberto', compatible: true, genre: 'RPG', mechanics: ['Real-time combat', 'Mana magic', 'Side-scrolling'] },
+  'Donkey Kong Country': { name: 'Donkey Kong Country', type: 'Jogo SNES', description: 'Plataforma com gravicos 3D renderizados', compatible: true, genre: 'Plataforma', mechanics: ['Barrel roll', 'Animal buddies', 'Collectibles'] },
+  'Super Metroid': { name: 'Super Metroid', type: 'Jogo SNES', description: 'Metroidvania clássico com exploration focada', compatible: true, genre: 'Aventura', mechanics: ['Power-ups', 'Map exploration', 'Environmental puzzles'], keywords: ['metroid', 'super metroid'] },
+  'F-Zero': { name: 'F-Zero', type: 'Jogo SNES', description: 'Corrida futurista com veiculos rapidos', compatible: true, genre: 'Acao', mechanics: ['Racing', 'Boost meters', 'Multiple tracks'] },
+  'Star Fox': { name: 'Star Fox', type: 'Jogo SNES', description: 'Shooter 3D usando o Super FX chip', compatible: true, genre: 'Acao', mechanics: ['3D graphics', 'Arwing combat', 'Rumble Pak support'] }
 };
 
-// Busca de referência
+// Busca de referencia com matching melhorado
 function searchReference() {
   const input = document.getElementById('referenceInput').value.trim();
-
   if (!input) {
-    showNotification('Digite um título para buscar referência', 'error');
+    showNotification('Digite um titulo para buscar referencia', 'error');
     return;
   }
 
-  const resultDiv = document.getElementById('referenceResult');
-
-  // Normaliza a busca
   const normalizedInput = input.toLowerCase();
   let found = null;
 
-  // Busca na base local
+  // Busca melhorada - inclui variantes comuns
   for (const [key, ref] of Object.entries(KNOWN_REFERENCES)) {
-    if (key.toLowerCase().includes(normalizedInput) || normalizedInput.includes(key.toLowerCase())) {
+    const keyLower = key.toLowerCase();
+    if (keyLower.includes(normalizedInput) || normalizedInput.includes(keyLower)) {
+      found = ref;
+      break;
+    }
+    // Match por palavras-chave
+    const keywords = keyLower.split(/[\s\(\)]/).filter(w => w.length > 2);
+    if (keywords.some(k => k.includes(normalizedInput) || normalizedInput.includes(k))) {
       found = ref;
       break;
     }
   }
 
-  if (found) {
-    resultDiv.innerHTML = '<div class="d-flex justify-content-between align-items-start"><div><strong>Referência detectada:</strong><br>' + found.description + '<br><small class="text-muted">Tipo: ' + found.type + ' | Gênero: ' + found.genre + '</small><br><small class="text-muted">Mecânicas: ' + found.mechanics.slice(0, 3).join(', ') + '...</small></div><button class="snes-btn btn" onclick="useReference(\'' + found.name + '\')">Usar Referência</button></div>';
-  } else {
-    resultDiv.innerHTML = '<div class="d-flex justify-content-between align-items-start"><div><strong>Referência não mapeada:</strong><br>"' + input + '"<br><small class="text-muted">Usando como referência geral</small></div><button class="snes-btn btn" onclick="useReference(\'' + input + '\')">Usar Mesmo Assim</button></div>';
-  }
+  const resultDiv = document.getElementById('referenceResult');
 
-  resultDiv.classList.remove('d-none', 'alert-info');
-  resultDiv.classList.add('alert-success');
+  if (found) {
+    resultDiv.innerHTML = '<div><strong>Referencia detectada:</strong><br>' + found.description + '<br><small>Tipo: ' + found.type + ' | Genero: ' + found.genre + '</small><br><small>Mecanicas: ' + found.mechanics.slice(0, 3).join(', ') + '...</small></div><button class="snes-btn btn-sm">Usar Referencia</button>';
+    resultDiv.className = 'alert alert-success';
+    const btn = resultDiv.querySelector('button');
+    btn.onclick = function() { useReference(found.name); };
+  } else {
+    resultDiv.innerHTML = '<div><strong>Referencia nao mapeada:</strong><br>"' + input + '"<br><small>Consulta externa disponivel via Copilot ou manual</small></div><div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;"><button class="snes-btn btn-sm" onclick="useReference(\'' + input + '\')">Usar Mesmo Assim</button> <button class="snes-btn btn-outline btn-sm" onclick="openWebSearch(\'' + input + '\')">Abrir no navegador</button></div>';
+    resultDiv.className = 'alert alert-warning';
+  }
+}
+
+// Funcao para abrir busca web
+function openWebSearch(query) {
+  const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent(query + ' game mechanics SNES');
+  window.open(searchUrl, '_blank');
+  showNotification('Abrindo busca: ' + query, 'info');
 }
 
 function useReference(name) {
-  document.getElementById('gameConcept').innerHTML = '<div class="mb-3"><strong>Referencia adicionada:</strong> ' + name + '</div><button class="snes-btn btn" onclick="generateAll()">Continuar</button>';
+  currentReference = name;
+  document.getElementById('gameConcept').innerHTML = '<div class="d-grid gap-2 d-md-flex justify-content-center"><strong>Referencia adicionada:</strong> ' + name + '<br><small>Clique em Gerar Todos os Prompts para continuar</small></div>';
   document.getElementById('referenceResult').innerHTML = '';
   document.getElementById('referenceResult').classList.add('d-none');
-  showNotification('✅ Referência usada!', 'success');
+  showNotification('Referencia usada!', 'success');
 }
 
-// Construtor de Prompts - genera texto limpo para copiar
+// Construtor de Prompts
 class PromptBuilder {
   constructor(title, description, genre, reference = null) {
     this.title = title;
@@ -159,105 +111,27 @@ class PromptBuilder {
   }
 
   buildNarrative() {
-    const genreInfo = GAME_GENRES[this.genre] || GAME_GENRES.RPG;
     const refText = this.reference ? '\n\nREFERENCIA: ' + this.reference : '';
-
-    return 'VOCe ES UM ROTEIRISTA DE JOGOS PARA SNES. Crie uma narrativa completa para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie uma historia envolvente com inicio, meio e fim\n2. Defina universo, conflitos e temas principais\n3. Forneca detalhamento de eventos-chave\n4. Inclua ganchos para gameplay\n5. Use referencia de jogos SNES clasicos como inspiracao\n\n' +
-      'IDEA DO JOGO: ' + this.title + '\n' +
-      'Descricao: ' + this.description + '\n' +
-      'Genero: ' + (this.genre || 'action-adventure') + refText +
-      '\n\nFORMATO: JSON\n' +
-      '{"title": "Nome do jogo", "genre": "Genero", "logline": "Sinopse curta", "intro": "Abertura do jogo", "middle_events": ["...", "..."], "climax": "Climax da historia", "ending": "Desfecho", "themes": ["...", "..."], "locations": ["...", "..."], "quests": ["...", "..."]]}';
+    return 'Voce e um roteirista de jogos para SNES. Crie uma narrativa completa para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie uma historia envolvente com inicio, meio e fim\n2. Defina universo, conflitos e temas principais\n3. Forneca detalhamento de eventos-chave\n4. Inclua ganchos para gameplay\n5. Use referencia de jogos clasicos como inspiracao\n\nIDEA DO JOGO: ' + this.title + '\nDescricao: ' + this.description + '\nGenero: ' + (this.genre || 'action-adventure') + refText + '\n\nFORMATO: JSON';
   }
 
   buildCharacters() {
-    return 'VOCE E UM DESIGNER DE PERSONAGENS PARA JOGOS SNES. Crie personagens para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie 1 protagonista com motivacao clara\n2. Crie 3-5 NPCs com personalidades distintas\n3. Defina apariancia (baseado na paleta SNES de 4 cores por sprite)\n4. Inclua historia, motivacoes e arcos de personagem\n5. Use referencia de personagens clasicos de SNES como inspiracao\n\n' +
-      'IDEA DO JOGO: ' + this.title + '\n' +
-      'Descricao: ' + this.description + '\n' +
-      'Genero: ' + (this.genre || 'action-adventure') +
-      (this.reference ? '\nREFERENCIA: ' + this.reference : '') +
-      '\n\nFORMATO: JSON\n' +
-      '{"protagonist": {"name": "...", "role": "Protagonista principal", "age": 25, "appearance": {"primary": "hex", "secondary": "hex", "accent": "hex", "description": "..."}, "personality": "...", "background": "...", "motivation": "...", "visual_style": "..."}, "party_members": [{"name": "...", "role": "...", "appearance": {"colors": ["hex", "hex", "hex", "hex"]}, "personality": "...", "secret": "..."}], "antagonist": {"name": "...", "motivation": "...", "appearance": {"primary": "hex", "secondary": "hex"}}, "key_npcs": [{"name": "...", "role": "...", "relationship": "..."}]}';
+    const refText = this.reference ? '\nREFERENCIA: ' + this.reference : '';
+    return 'Voce e um designer de personagens para jogos SNES. Crie personagens para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie 1 protagonista com motivacao clara\n2. Crie 3-5 NPCs com personalidades distintas\n3. Defina apariancia com paleta de 4 cores\n4. Inclua historia e motivacoes\n\nIDEA DO JOGO: ' + this.title + '\nDescricao: ' + this.description + '\nGenero: ' + (this.genre || 'RPG') + refText + '\n\nFORMATO: JSON';
   }
 
   buildGameplay() {
     const genreInfo = GAME_GENRES[this.genre] || GAME_GENRES.RPG;
-    return 'VOCE E UM DESIGNER DE JOGOS PARA SNES. Crie mecanicas de gameplay para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Defina sistema de combate (' + genreInfo.combat + ')\n2. Crie sistemas de progressao\n3. Inclua puzzles, desafios e QTEs\n4. Defina controles e mecanicas SNES padrao\n5. Use referencia de jogos SNES clasicos como inspiracao\n\n' +
-      'IDEA: ' + this.title + '\n' +
-      'GENERO: ' + (this.genre || 'action-adventure') + '\n' +
-      'Descricao: ' + this.description +
-      (this.reference ? '\nREFERENCIA: ' + this.reference : '') +
-      '\n\nFORMATO: JSON\n' +
-      '{"title": "Nome do jogo", "genre": "Genero", "core_mechanics": ["movimento", "interacao", "combate"], "combat_system": {"type": "turn_based|active_time_battle|real_time", "commands": ["ataque", "magia", "item", "fuga"], "damage_formula": "Formula fisica", "status_effects": ["veneno", "paralisia"]}, "exploration": {"world_map": true, "movement": "4_directions|8_directions", "interactables": ["chest", "npc", "sign", "door", "switch", "lever"]}, "progression": {"xp_system": true, "level_curve": "curva de XP", "abilities": ["...", "..."], "item_system": true}, "puzzle_mechanics": ["...", "..."], "enemies": ["...", "..."], "game_over_conditions": ["morte do protagonista", "fracasso"]}';
+    const refText = this.reference ? '\nREFERENCIA: ' + this.reference : '';
+    return 'Voce e um designer de jogos para SNES. Crie mecanicas de gameplay para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Defina sistema de combate (' + genreInfo.combat + ')\n2. Crie sistemas de progressao\n3. Inclua puzzles e desafios\n4. Defina controles SNES padrao\n\nIDEA: ' + this.title + '\nGENERO: ' + (this.genre || 'RPG') + '\nDescricao: ' + this.description + refText + '\n\nFORMATO: JSON';
   }
-}
-
-// Funções globais chamadas pelos botões
-function generateNarrative() {
-  const title = document.getElementById('gameTitle').value.trim();
-  const description = document.getElementById('gameDescription').value.trim();
-  const genre = document.getElementById('gameGenre').value;
-
-  if (!title) {
-    showNotification('Insira o nome do jogo primeiro', 'error');
-    return;
-  }
-
-  const builder = new PromptBuilder(title, description, genre);
-  const prompt = builder.buildNarrative();
-
-  const textarea = document.getElementById('narrativePrompt');
-  textarea.value = prompt;
-
-  document.getElementById('promptsSection').classList.remove('d-none');
-  showNotification('Prompt de narrativa gerado! Copie o resultado:', 'success');
-}
-
-function generateCharacters() {
-  const title = document.getElementById('gameTitle').value.trim();
-  const description = document.getElementById('gameDescription').value.trim();
-  const genre = document.getElementById('gameGenre').value;
-  const reference = document.getElementById('referenceResult').innerHTML.includes('Usar') ? 'Detectado' : null;
-
-  if (!title) {
-    showNotification('Insira o nome do jogo primeiro', 'error');
-    return;
-  }
-
-  const builder = new PromptBuilder(title, description, genre, reference);
-  const prompt = builder.buildCharacters();
-
-  const textarea = document.getElementById('characterPrompt');
-  textarea.value = prompt;
-
-  showNotification('Prompt de personagens gerado!', 'success');
-}
-
-function generateGameplay() {
-  const title = document.getElementById('gameTitle').value.trim();
-  const description = document.getElementById('gameDescription').value.trim();
-  const genre = document.getElementById('gameGenre').value;
-  const reference = document.getElementById('referenceResult').innerHTML.includes('Usar') ? 'Detectado' : null;
-
-  if (!title) {
-    showNotification('Insira o nome do jogo primeiro', 'error');
-    return;
-  }
-
-  const builder = new PromptBuilder(title, description, genre, reference);
-  const prompt = builder.buildGameplay();
-
-  const textarea = document.getElementById('gameplayPrompt');
-  textarea.value = prompt;
-
-  showNotification('Prompt de gameplay gerado!', 'success');
 }
 
 function generateAll() {
   const title = document.getElementById('gameTitle').value.trim();
   const description = document.getElementById('gameDescription').value.trim();
   const genre = document.getElementById('gameGenre').value;
-  const reference = document.getElementById('referenceResult').innerHTML.includes('Usar') ? 'Detectado' : null;
+  const reference = currentReference;
 
   if (!title) {
     showNotification('Insira o nome do jogo primeiro', 'error');
@@ -265,15 +139,12 @@ function generateAll() {
   }
 
   const builder = new PromptBuilder(title, description, genre, reference);
-
-  // Generate all prompts
   document.getElementById('narrativePrompt').value = builder.buildNarrative();
   document.getElementById('characterPrompt').value = builder.buildCharacters();
   document.getElementById('gameplayPrompt').value = builder.buildGameplay();
-
   document.getElementById('promptsSection').classList.remove('d-none');
   document.getElementById('gameConceptSection').classList.remove('d-none');
-
+  document.getElementById('gameConcept').innerHTML = '<div class="snes-card"><h5 class="mb-3 text-success">✓ Projeto Gerado!</h5><p class="text-muted">Todos os prompts foram criados com referencia: <strong>' + (reference || 'Nenhuma') + '</strong></p><div class="d-grid gap-2 d-md-flex justify-content-center mt-3"><button class="snes-btn btn" onclick="copyPrompt(\'narrative\')">Copiar Narrativa</button> <button class="snes-btn btn" onclick="copyPrompt(\'character\')">Copiar Personagens</button> <button class="snes-btn btn" onclick="copyPrompt(\'gameplay\')">Copiar Gameplay</button></div></div>';
   showNotification('Todos os prompts gerados! Copie os dados.', 'success');
 }
 
@@ -290,32 +161,191 @@ function saveProject() {
   const description = document.getElementById('gameDescription').value.trim();
 
   const project = {
-    metadata: {
-      name: title + '-' + Date.now(),
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString()
-    },
-    game: {
-      title: title,
-      description: description,
-      genre: genre
-    },
-    prompts: {
-      narrative: document.getElementById('narrativePrompt').value,
-      characters: document.getElementById('characterPrompt').value,
-      gameplay: document.getElementById('gameplayPrompt').value
-    }
+    metadata: { name: title + '-' + Date.now(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), reference: currentReference },
+    game: { title: title, description: description, genre: genre, reference: currentReference },
+    prompts: { narrative: document.getElementById('narrativePrompt').value, characters: document.getElementById('characterPrompt').value, gameplay: document.getElementById('gameplayPrompt').value },
+    gameplay_suggestions: document.getElementById('gameplaySuggestions').value || ''
   };
 
-  // Salvar em localStorage
+  localStorage.setItem('gzls-project-latest', JSON.stringify(project));
   localStorage.setItem('gzls-project-' + Date.now(), JSON.stringify(project));
-
-  document.getElementById('gameConcept').innerHTML = '<div class="row"><div class="col-md-4 text-center"><div style="font-size: 2rem; color: var(--snes-red);">🏰</div><h6>Narrativa</h6><p class="text-muted small">Historia envolvente</p></div><div class="col-md-4 text-center"><div style="font-size: 2rem; color: var(--snes-red);">🎭</div><h6>Personagens</h6><p class="text-muted small">Design SNES 4-core</p></div><div class="col-md-4 text-center"><div style="font-size: 2rem; color: var(--snes-red);">🎮</div><h6>Gameplay</h6><p class="text-muted small">Mecanicas para SNES</p></div></div><div class="mt-3 text-center"><small class="text-muted">Projeto salvo! Exporte os dados JSON para usar no seu projeto.</small></div>';
-
-  showNotification('Projeto "' + title + '" salvo localmente!', 'success');
+  document.getElementById('gameConcept').innerHTML = '<div class="snes-card"><h5 class="mb-3 text-success">✓ Projeto Salvo!</h5><p class="text-muted">Referencia: <strong>' + (currentReference || 'Nenhuma') + '</strong></p><div class="row mt-3"><div class="col-4 text-center"><div style="font-size: 1.5rem;">🏰</div><small>Narrativa</small></div><div class="col-4 text-center"><div style="font-size: 1.5rem;">🎭</div><small>Personagens</small></div><div class="col-4 text-center"><div style="font-size: 1.5rem;">🎮</div><small>Gameplay</small></div></div></div>';
+  showNotification('Projeto salvo com sucesso!', 'success');
 }
 
-// Inicializacao
+function loadLatestProject() {
+  const data = localStorage.getItem('gzls-project-latest');
+  if (data) {
+    try {
+      const project = JSON.parse(data);
+      document.getElementById('gameTitle').value = project.game.title;
+      document.getElementById('gameDescription').value = project.game.description;
+      document.getElementById('gameGenre').value = project.game.genre;
+      currentReference = project.game.reference || null;
+      document.getElementById('narrativePrompt').value = project.prompts.narrative;
+      document.getElementById('characterPrompt').value = project.prompts.characters;
+      document.getElementById('gameplayPrompt').value = project.prompts.gameplay;
+      document.getElementById('gameplaySuggestions').value = project.gameplay_suggestions || '';
+      document.getElementById('promptsSection').classList.remove('d-none');
+      document.getElementById('gameConceptSection').classList.remove('d-none');
+      showNotification('Projeto carregado: ' + project.game.title, 'success');
+    } catch(e) {
+      showNotification('Erro ao carregar projeto', 'error');
+    }
+  } else {
+    showNotification('Nenhum projeto salvo encontrado', 'info');
+  }
+}
+
+function showTab(tabName, clickedBtn) {
+  document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+  if (clickedBtn) {
+    clickedBtn.classList.add('active');
+  } else {
+    document.querySelector('[onclick*="' + tabName + '"]').classList.add('active');
+  }
+  document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
+  document.getElementById(tabName).classList.add('active');
+}
+
+// Character Editor Functions
+function addCharacter() {
+  const list = document.getElementById('characterList');
+  const count = list.children.length;
+  const card = document.createElement('div');
+  card.className = 'snes-card mb-2';
+  card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1" value="Personagem ' + (count + 1) + '"><input type="color" value="#ff0000" class="form-control"><button class="snes-btn btn-sm">Salvar</button></div>';
+  list.appendChild(card);
+}
+
+function openCharacterEditor() {
+  const response = document.getElementById('aiResponseText').value.trim();
+  if (!response) {
+    showNotification('Cole a resposta da IA primeiro', 'error');
+    return;
+  }
+
+  let characters = [];
+  try {
+    const data = JSON.parse(response);
+    if (data.protagonist) characters.push({role: 'protagonist', name: data.protagonist.name || 'Protagonista', motivation: data.protagonist.motivation || data.protagonist.personality || '', color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || '#ff0000'});
+    if (data.key_npcs) characters.push(...data.key_npcs.map(c => ({role: 'npc', name: c.name, motivation: c.relationship, color: '#00aaff'})));
+  } catch(e) {
+    showNotification('Formato JSON invalido', 'error');
+    return;
+  }
+
+  let editorHTML = '<div style="display: flex; flex-wrap: wrap; gap: 15px;">';
+  characters.forEach((char, idx) => {
+    const id = 'char-' + idx;
+    editorHTML += '<div class="snes-card" style="width: 280px;">' +
+      '<h6 style="margin:0 0 0.5rem 0; color:var(--snes-red);">' + char.name + '</h6>' +
+      '<input type="text" id="' + id + '-name" class="snes-input mb-2" value="' + char.name + '" placeholder="Nome">' +
+      '<select id="' + id + '-role" class="snes-input mb-2">' +
+        '<option value="protagonist" ' + (char.role === 'protagonist' ? 'selected' : '') + '>Protagonista</option>' +
+        '<option value="party" ' + (char.role === 'party' ? 'selected' : '') + '>Participante</option>' +
+        '<option value="antagonist" ' + (char.role === 'antagonist' ? 'selected' : '') + '>Antagonista</option>' +
+        '<option value="npc" ' + (char.role === 'npc' || !char.role ? 'selected' : '') + '>NPC</option>' +
+      '</select>' +
+      '<input type="text" id="' + id + '-motivation" class="snes-input mb-2" value="' + char.motivation + '" placeholder="Motivacao">' +
+      '<label style="font-size:0.8rem; color:#888;">Cor:</label><input type="color" id="' + id + '-color" value="' + char.color + '" style="width:100%;">' +
+      '</div>';
+  });
+  editorHTML += '</div>';
+
+  document.getElementById('characterEditorArea').innerHTML = editorHTML + '<div class="mt-3"><button class="snes-btn btn" onclick="generateCharacterPreview()">Gerar Preview</button> <button class="snes-btn btn" onclick="saveEditedCharacters()">Salvar</button></div>';
+}
+
+function generateCharacterPreview() {
+  showNotification('Preview em desenvolvimento...', 'info');
+}
+
+function saveEditedCharacters() {
+  const characters = [];
+  document.querySelectorAll('.snes-card').forEach(card => {
+    const name = card.querySelector('input[type="text"]').value;
+    const role = card.querySelector('select').value;
+    const motivation = card.querySelector('#' + card.id + '-motivation')?.value || '';
+    const color = card.querySelector('input[type="color"]').value;
+    characters.push({ name, role, motivation, color });
+  });
+  const blob = new Blob([JSON.stringify(characters, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'characters.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showNotification('Personagens exportados!', 'success');
+}
+
+function exportCharacters() {
+  const characters = [];
+  document.querySelectorAll('.snes-card').forEach(card => {
+    const name = card.querySelector('input[type="text"]').value;
+    const role = card.querySelector('select')?.value || 'NPC';
+    const motivation = '';
+    const color = card.querySelector('input[type="color"]')?.value || '#ff0000';
+    characters.push({ name, role, motivation, color });
+  });
+  if (characters.length === 0) {
+    showNotification('Nenhum personagem para exportar', 'warning');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(characters, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'characters.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showNotification('Personagens exportados!', 'success');
+}
+
+function importCharacters() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      try {
+        const characters = JSON.parse(event.target.result);
+        const list = document.getElementById('characterList');
+        list.innerHTML = '';
+        characters.forEach((char) => {
+          const card = document.createElement('div');
+          card.className = 'snes-card mb-2';
+          card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1" value="' + (char.name || 'Personagem') + '"><input type="color" value="' + (char.color || '#ff0000') + '" class="form-control"><button class="snes-btn btn-sm">Salvar</button></div>';
+          list.appendChild(card);
+        });
+        showNotification('Importados ' + characters.length + ' personagens!', 'success');
+      } catch(e) {
+        showNotification('Erro ao importar: formato invalido', 'error');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+function saveGameplaySuggestions() {
+  const suggestions = document.getElementById('gameplaySuggestions').value;
+  if (!suggestions.trim()) {
+    showNotification('Digite sugestoes primeiro', 'error');
+    return;
+  }
+
+  let project = JSON.parse(localStorage.getItem('gzls-project-latest') || '{}');
+  project.gameplay_suggestions = suggestions;
+  localStorage.setItem('gzls-project-latest', JSON.stringify(project));
+
+  document.getElementById('gameplayPreview').innerHTML = '<div style="padding: 1rem; background: #1a1a2e; border-radius: 8px;"><pre style="color: #00ff00; margin: 0;">' + suggestions.substring(0, 200) + (suggestions.length > 200 ? '...' : '') + '</pre></div>';
+  showNotification('Sugestoes salvas!', 'success');
+}
+
 document.addEventListener('DOMContentLoaded', function() {
-  console.log('GzLs Builder v2.0 carregado com sucesso!');
+  console.log('GzLs Builder v3.0 carregado');
 });

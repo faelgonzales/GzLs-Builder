@@ -25,9 +25,12 @@
     .snes-btn:hover { transform: translateY(-2px); box-shadow: 0 4px 15px rgba(224, 60, 60, 0.4); }
     .snes-btn:active { transform: translateY(0); }
     .snes-btn.btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+    .snes-btn.btn-outline { background: transparent; border: 2px solid var(--snes-red); color: var(--snes-red); }
     .game-title { background: linear-gradient(135deg, var(--snes-red) 0%, #ff6b6b 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; font-size: 2rem; }
-    .snes-card h6 { margin: 0 0 0.5rem 0; font-size: 1rem; }
     .position-fixed { position: fixed; }
+    .tab-content { padding: 1rem; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
     @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
   </style>
 </head>
@@ -35,60 +38,112 @@
   <div class="container py-4">
     <h1 class="text-center game-title mb-4">GzLs Builder</h1>
 
-    <div class="snes-card">
-      <input type="text" id="gameTitle" class="snes-input mb-3" placeholder="Nome do Jogo" />
-      <select id="gameGenre" class="snes-input mb-3">
-        <option value="RPG">RPG</option>
-        <option value="Aventura">Aventura</option>
-        <option value="Acao">Ação</option>
-        <option value="Plataforma">Plataforma</option>
-        <option value="Puzzle">Puzzle</option>
-      </select>
-      <textarea id="gameDescription" class="snes-textarea mb-3" rows="3" placeholder="Descrição do jogo"></textarea>
+    <!-- Tab Navigation -->
+    <ul class="nav nav-pills justify-content-center mb-4" style="background: var(--card-bg); border-radius: 12px; padding: 0.5rem;">
+      <li class="nav-item"><button type="button" class="nav-link text-white active" onclick="showTab('generator', this)">Gerador</button></li>
+      <li class="nav-item"><button type="button" class="nav-link text-white" onclick="showTab('editor', this)">Editor</button></li>
+    </ul>
 
-      <div id="referenceSection" class="mb-3">
-        <input type="text" id="referenceInput" class="snes-input mb-2" placeholder="Referência (ex: Chrono Trigger, Zelda)" />
-        <button class="snes-btn btn-sm" onclick="searchReference()">Buscar Referência</button>
-        <div id="referenceResult" class="mt-2"></div>
-      </div>
+    <!-- Tab Content -->
+    <div class="tab-content">
+      <!-- Generator Tab -->
+      <div id="generator" class="tab-pane active">
+        <div class="snes-card">
+          <input type="text" id="gameTitle" class="snes-input mb-3" placeholder="Nome do Jogo" />
+          <select id="gameGenre" class="snes-input mb-3">
+            <option value="RPG">RPG</option>
+            <option value="Aventura">Aventura</option>
+            <option value="Acao">Acao</option>
+            <option value="Plataforma">Plataforma</option>
+            <option value="Puzzle">Puzzle</option>
+          </select>
+          <textarea id="gameDescription" class="snes-textarea mb-3" rows="3" placeholder="Descricao do jogo"></textarea>
 
-      <button class="snes-btn w-100" onclick="generateAll()">Gerar Todos os Prompts</button>
-    </div>
-
-    <div id="promptsSection" class="mt-4 d-none">
-      <textarea id="narrativePrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Narrativa"></textarea>
-      <textarea id="characterPrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Personagens"></textarea>
-      <textarea id="gameplayPrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Gameplay"></textarea>
-
-      <div class="d-grid gap-2 d-md-flex justify-content-center mt-3">
-        <button class="snes-btn btn" onclick="copyPrompt('narrative')">Copiar Narrativa</button>
-        <button class="snes-btn btn" onclick="copyPrompt('character')">Copiar Personagens</button>
-        <button class="snes-btn btn" onclick="copyPrompt('gameplay')">Copiar Gameplay</button>
-      </div>
-    </div>
-
-    <div id="gameConceptSection" class="mt-4 d-none">
-      <div class="snes-card">
-        <h5 class="mb-3">Visualização</h5>
-        <div class="row text-center">
-          <div class="col-md-4">
-            <div style="font-size: 2rem;">🏰</div>
-            <h6>Narrativa</h6>
-            <p class="text-muted small">História envolvente</p>
+          <div id="referenceSection" class="mb-3">
+            <input type="text" id="referenceInput" class="snes-input mb-2" placeholder="Referencia (ex: Chrono Trigger, Zelda)" />
+            <button class="snes-btn btn-sm" onclick="searchReference()">Buscar Referencia</button>
+            <div id="referenceResult" class="mt-2"></div>
           </div>
-          <div class="col-md-4">
-            <div style="font-size: 2rem;">🎭</div>
-            <h6>Personagens</h6>
-            <p class="text-muted small">Design SNES 4-core</p>
-          </div>
-          <div class="col-md-4">
-            <div style="font-size: 2rem;">🎮</div>
-            <h6>Gameplay</h6>
-            <p class="text-muted small">Mecânicas para SNES</p>
+
+          <button class="snes-btn w-100" onclick="generateAll()">Gerar Todos os Prompts</button>
+        </div>
+
+        <div id="promptsSection" class="mt-4 d-none">
+          <textarea id="narrativePrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Narrativa"></textarea>
+          <textarea id="characterPrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Personagens"></textarea>
+          <textarea id="gameplayPrompt" class="snes-textarea mb-2" rows="4" placeholder="Prompt de Gameplay"></textarea>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-center mt-3">
+            <button class="snes-btn btn" onclick="copyPrompt('narrative')">Copiar Narrativa</button>
+            <button class="snes-btn btn" onclick="copyPrompt('character')">Copiar Personagens</button>
+            <button class="snes-btn btn" onclick="copyPrompt('gameplay')">Copiar Gameplay</button>
           </div>
         </div>
-        <div class="mt-3 text-center">
-          <button class="snes-btn" onclick="saveProject()">Salvar Projeto</button>
+
+        <div id="gameConceptSection" class="mt-4 d-none">
+          <div class="snes-card">
+            <h5 class="mb-3">Visualizacao</h5>
+            <div class="row text-center">
+              <div class="col-md-4">
+                <div style="font-size: 2rem;">🏰</div>
+                <h6>Narrativa</h6>
+                <p class="text-muted small">Historia envolvente</p>
+              </div>
+              <div class="col-md-4">
+                <div style="font-size: 2rem;">🎭</div>
+                <h6>Personagens</h6>
+                <p class="text-muted small">Design SNES 4-core</p>
+              </div>
+              <div class="col-md-4">
+                <div style="font-size: 2rem;">🎮</div>
+                <h6>Gameplay</h6>
+                <p class="text-muted small">Mecanicas para SNES</p>
+              </div>
+            </div>
+            <div class="mt-3 text-center">
+              <button class="snes-btn" onclick="saveProject()">Salvar Projeto</button>
+              <button class="snes-btn btn-outline" onclick="loadLatestProject()">Carregar Ultimo</button>
+            </div>
+          </div>
+
+          <hr style="margin: 2rem 0; border: 1px solid #3a3a4d;">
+
+          <h5 class="mb-3">Resposta da IA - Editor de Personagens</h5>
+          <textarea id="aiResponseText" class="snes-textarea mb-3" rows="6" placeholder="Cole aqui a resposta da sua IA com os personagens gerados..."></textarea>
+          <button class="snes-btn btn mb-3" onclick="openCharacterEditor()">Abrir Editor de Personagens</button>
+
+          <div id="characterEditorArea" class="mt-3"></div>
+        </div>
+      </div>
+
+      <!-- Editor Tab -->
+      <div id="editor" class="tab-pane">
+        <div class="snes-card mb-4">
+          <h5 class="mb-3">Editor de Personagens</h5>
+          <p class="text-muted mb-3">Adicione personagens e personalize suas aparencias, nomes e motivacoes.</p>
+
+          <button class="snes-btn btn mb-3" onclick="addCharacter()">Adicionar Personagem</button>
+
+          <div id="characterList" class="mb-3"></div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-center">
+            <button class="snes-btn btn-outline" onclick="generateCharacterPreview()">Gerar Preview</button>
+            <button class="snes-btn btn-outline" onclick="exportCharacters()">Exportar Personagens</button>
+            <button class="snes-btn btn" onclick="importCharacters()">Importar Personagens</button>
+          </div>
+        </div>
+
+        <div class="snes-card">
+          <h5 class="mb-3">Sugestoes de Gameplay</h5>
+          <textarea id="gameplaySuggestions" class="snes-textarea mb-3" rows="3" placeholder="Adicione sugestoes, melhorias ou ideias para o gameplay..."></textarea>
+          <button class="snes-btn btn" onclick="saveGameplaySuggestions()">Salvar Sugestoes</button>
+        </div>
+
+        <div class="snes-card mt-4">
+          <h5 class="mb-3">Mini-Preview</h5>
+          <div id="gameplayPreview" class="text-center" style="font-size: 2rem;">
+            <div class="text-muted">Preview do gameplay aparecera aqui...</div>
+          </div>
         </div>
       </div>
     </div>
