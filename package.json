@@ -9,15 +9,22 @@
     "build": "electron-builder",
     "build:win": "electron-builder --win"
   },
-  "keywords": ["snes", "game", "generator", "builder", "retro", "electron"],
+  "keywords": [
+    "snes",
+    "game",
+    "generator",
+    "builder",
+    "retro",
+    "electron"
+  ],
   "author": "Claude Code",
   "license": "ISC",
   "dependencies": {
     "electron-updater": "^6.1.7"
   },
   "devDependencies": {
-    "electron": "^28.0.0",
-    "electron-builder": "^24.0.0",
+    "electron": "^28.3.3",
+    "electron-builder": "^26.18.0",
     "serve": "^14.2.0"
   },
   "build": {

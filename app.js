@@ -90,7 +90,54 @@ function searchReference() {
 function openWebSearch(query) {
   const searchUrl = 'https://www.google.com/search?q=' + encodeURIComponent(query + ' game mechanics SNES');
   window.open(searchUrl, '_blank');
-  showNotification('Abrindo busca: ' + query, 'info');
+  showNotification('Abrindo Google Search: ' + query, 'info');
+}
+
+// Busca no Wikipedia (mais confiável)
+async function searchWikipedia(query) {
+  try {
+    showNotification('Buscando no Wikipedia...', 'info');
+    const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(query);
+    const response = await fetch(url);
+    if (response.ok) {
+      const data = await response.json();
+      return {
+        title: data.title,
+        extract: data.extract,
+        url: data.content_urls?.desktop?.page || data.source,
+        thumbnail: data.thumbnail?.source
+      };
+    }
+    return null;
+  } catch(e) {
+    console.error('Wikipedia fetch error:', e);
+    return null;
+  }
+}
+
+// Busca completa com web
+async function searchReferenceWithWeb(input) {
+  // Primeiro tenta a base local
+  const local = searchReference(input);
+  if (local) return local;
+
+  // Depois tenta Wikipedia
+  const wiki = await searchWikipedia(input);
+  if (wiki) {
+    return {
+      name: wiki.title,
+      type: 'Jogo/Franquia',
+      description: wiki.extract,
+      url: wiki.url,
+      compatible: true,
+      genre: 'Unknown',
+      mechanics: []
+    };
+  }
+
+  // Por fim, abre Google
+  openWebSearch(input);
+  return null;
 }
 
 function useReference(name) {

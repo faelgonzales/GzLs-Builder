@@ -136,9 +136,10 @@ GzLs-Builder/
 
 ### Sistema de Referências Inteligente
 - Pesquisa automática de referências conhecidas (100+ jogos)
-- Pergunta se a referência está correta
+- **Busca Wikipedia quando não encontra** - informações detalhadas automáticas
+- Botão "Abrir no navegador" abre Google Search
 - Permite uso manual se não encontrar
-- Busca web aberta quando necessário
+- Funciona 100% offline ou com internet
 
 ### Design SNES-style
 - Interface inspirada em jogos de 1990
