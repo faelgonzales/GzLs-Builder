@@ -157,31 +157,42 @@
 
       <!-- Editor Tab -->
       <div id="editor" class="tab-pane">
-        <div class="snes-card mb-4">
-          <h5 class="mb-3">Editor de Personagens</h5>
-          <p class="text-muted mb-3">Adicione personagens e personalize suas aparencias, nomes e motivacoes.</p>
-
-          <button class="snes-btn btn mb-3" onclick="addCharacter()">Adicionar Personagem</button>
-
-          <div id="characterList" class="mb-3"></div>
-
-          <div class="d-grid gap-2 d-md-flex justify-content-center">
-            <button class="snes-btn btn-outline" onclick="generateCharacterPreview()">Gerar Preview</button>
-            <button class="snes-btn btn-outline" onclick="exportCharacters()">Exportar Personagens</button>
-            <button class="snes-btn btn" onclick="importCharacters()">Importar Personagens</button>
+        <div id="editorLocked" class="snes-card mb-4">
+          <h5 class="mb-3 text-warning">⚠ Editor Bloqueado</h5>
+          <p class="text-muted">Você precisa criar um projeto primeiro!</p>
+          <div class="text-center mt-3">
+            <button class="snes-btn btn" onclick="showTab('builder')">Ir para Construtor</button>
           </div>
         </div>
 
-        <div class="snes-card">
-          <h5 class="mb-3">Sugestoes de Gameplay</h5>
-          <textarea id="gameplaySuggestions" class="snes-textarea mb-3" rows="3" placeholder="Adicione sugestoes, melhorias ou ideias para o gameplay..."></textarea>
-          <button class="snes-btn btn" onclick="saveGameplaySuggestions()">Salvar Sugestoes</button>
-        </div>
+        <!-- Character Editor Section - hidden until project exists -->
+        <div id="characterEditorSection" class="mt-4 d-none">
+          <div class="snes-card mb-4">
+            <h5 class="mb-3">Editor de Personagens</h5>
+            <p class="text-muted mb-3">Adicione personagens e personalize suas aparencias, nomes e motivacoes.</p>
 
-        <div class="snes-card mt-4">
-          <h5 class="mb-3">Mini-Preview</h5>
-          <div id="gameplayPreview" class="text-center" style="font-size: 2rem;">
-            <div class="text-muted">Preview do gameplay aparecera aqui...</div>
+            <button class="snes-btn btn mb-3" onclick="addCharacter()">Adicionar Personagem</button>
+
+            <div id="characterList" class="mb-3"></div>
+
+            <div class="d-grid gap-2 d-md-flex justify-content-center">
+              <button class="snes-btn btn-outline" onclick="generateCharacterPreview()">Gerar Preview</button>
+              <button class="snes-btn btn-outline" onclick="exportCharacters()">Exportar Personagens</button>
+              <button class="snes-btn btn" onclick="importCharacters()">Importar Personagens</button>
+            </div>
+          </div>
+
+          <div class="snes-card">
+            <h5 class="mb-3">Sugestoes de Gameplay</h5>
+            <textarea id="gameplaySuggestions" class="snes-textarea mb-3" rows="3" placeholder="Adicione sugestoes, melhorias ou ideias para o gameplay..."></textarea>
+            <button class="snes-btn btn" onclick="saveGameplaySuggestions()">Salvar Sugestoes</button>
+          </div>
+
+          <div class="snes-card mt-4">
+            <h5 class="mb-3">Mini-Preview</h5>
+            <div id="gameplayPreview" class="text-center" style="font-size: 2rem;">
+              <div class="text-muted">Preview do gameplay aparecera aqui...</div>
+            </div>
           </div>
         </div>
       </div>

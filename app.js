@@ -129,8 +129,8 @@ function getWikiImageForTitle(title) {
   return 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(title.split(' ').slice(0, 2).join('\n'));
 }
 
-// Busca em outras fontes alaves
-async function searchOtherSources(query) {
+// Busca na base local e retorna resultados com imagens reais
+function searchOtherSources(query) {
   const results = [];
 
   // Tenta buscar na base local primeiro
@@ -141,7 +141,7 @@ async function searchOtherSources(query) {
       results.push({
         title: ref.name,
         description: ref.description + (ref.genre ? ' [' + ref.genre + ']' : ''),
-        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Question-mark-green.svg/120px-Question-mark-green.svg.png',
+        image: getWikiImageForTitle(ref.name), // Usa imagem real da Wikipedia
         url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(ref.name),
         source: 'Base Local',
         knownReference: ref
@@ -160,9 +160,14 @@ function displaySearchResults(results, originalInput) {
   let html = '<div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Resultados da Busca:</h6><button class="snes-btn btn-outline btn-sm" onclick="openGoogleImages(\'' + originalInput + '\')"><i class="bi bi-images"></i> Google Imagens</button></div><div style="max-height: 300px; overflow-y: auto;"><div class="row g-2">';
 
   results.forEach((result, index) => {
+    // Usa imagem do placeholder como fallback seguro
+    const imgSrc = result.image && result.image.startsWith('http')
+      ? result.image
+      : 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(result.title.split(' ').slice(0, 2).join('\n'));
+
     html += '<div class="col-12 col-md-6" style="background:#1a1a2e; border-radius:8px; padding:10px;">';
     html += '<div class="d-flex gap-2 align-items-start">';
-    html += '<img src="' + result.image + '" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;">';
+    html += '<img src="' + imgSrc + '" onerror="this.src=\'https://via.placeholder.com/60/16213e/ffffff?text=Img\'" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;">';
     html += '<div style="flex:1;">';
     html += '<strong style="font-size:0.9rem;">' + escapeHtml(result.title) + '</strong>';
     html += '<br><small style="color:#888;">Fonte: ' + result.source + '</small>';
@@ -503,6 +508,35 @@ function showTab(tabName, clickedBtn) {
   }
   document.querySelectorAll('.tab-pane').forEach(el => el.classList.remove('active'));
   document.getElementById(tabName).classList.add('active');
+
+  // Verifica se o Editor esta sendo aberto sem projeto
+  if (tabName === 'editor') {
+    const savedData = localStorage.getItem('gzls-project-latest');
+    const lockedSection = document.getElementById('editorLocked');
+    const unlockedSection = document.getElementById('characterEditorSection');
+
+    if (!savedData && lockedSection) {
+      lockedSection.classList.remove('d-none');
+      if (unlockedSection) unlockedSection.classList.add('d-none');
+    } else if (savedData && lockedSection) {
+      lockedSection.classList.add('d-none');
+      if (unlockedSection) unlockedSection.classList.remove('d-none');
+
+      // Carrega dados salvos
+      try {
+        const project = JSON.parse(savedData);
+        if (!project.game.title) {
+          showNotification('Projeto salvo mas sem titulo. Crie um novo no Construtor.', 'warning');
+          showTab('builder');
+        }
+      } catch(e) {
+        // Projeto corrompido, limpar
+        localStorage.removeItem('gzls-project-latest');
+        lockedSection.classList.remove('d-none');
+        if (unlockedSection) unlockedSection.classList.add('d-none');
+      }
+    }
+  }
 }
 
 // Character Editor Functions
@@ -516,6 +550,14 @@ function addCharacter() {
 }
 
 function openCharacterEditor() {
+  // Verifica se existe projeto salvo
+  const savedData = localStorage.getItem('gzls-project-latest');
+  if (!savedData) {
+    showNotification('Nenhum projeto salvo! Crie um na aba Construtor primeiro', 'warning');
+    showTab('builder');
+    return;
+  }
+
   const response = document.getElementById('aiResponseText').value.trim();
   if (!response) {
     showNotification('Cole a resposta da IA primeiro', 'error');
