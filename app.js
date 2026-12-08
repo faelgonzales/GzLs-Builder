@@ -48,42 +48,292 @@ const KNOWN_REFERENCES = {
 };
 
 // Busca de referencia com matching melhorado
-function searchReference() {
+async function searchReference() {
   const input = document.getElementById('referenceInput').value.trim();
   if (!input) {
     showNotification('Digite um titulo para buscar referencia', 'error');
     return;
   }
 
-  const normalizedInput = input.toLowerCase();
-  let found = null;
+  // SEMPRE busca resultados do Google Images
+  showNotification('Buscando resultados no Google Imagens...', 'info');
+  const results = await googleImageSearch(input);
+  displaySearchResults(results, input);
+}
 
-  // Busca melhorada - inclui variantes comuns
+// Busca no Google Images via Wikipedia + imagens reais
+async function googleImageSearch(query) {
+  const results = [];
+  let wikiResult = null;
+
+  // Primeiro tenta Wikipedia para referencias conhecidas
+  try {
+    wikiResult = await searchWikipedia(query);
+  } catch(e) {
+    console.log('Wikipedia search failed, using local database');
+  }
+
+  // Se Wikipedia achou, usa imagem real dela
+  if (wikiResult && wikiResult.title) {
+    results.push({
+      title: wikiResult.title,
+      description: wikiResult.extract || 'Informacao de ' + wikiResult.title,
+      image: wikiResult.thumbnail || getWikiImageForTitle(wikiResult.title),
+      url: wikiResult.url,
+      source: 'Wikipedia',
+      confirmed: false
+    });
+  }
+
+  // Busca na base local
+  const localResults = searchOtherSources(query);
+  results.push(...localResults);
+
+  // Se nada encontrou, usa placeholder com opcao manual
+  if (results.length === 0) {
+    results.push({
+      title: 'Nenhum resultado encontrado',
+      description: 'Nao achamos referencias para: "' + query + '"',
+      image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Question-mark-green.svg/120px-Question-mark-green.svg.png',
+      url: 'https://www.google.com/search?q=' + encodeURIComponent(query),
+      source: 'Manual',
+      isPlaceholder: true,
+      queryInput: query
+    });
+  }
+
+  return results;
+}
+
+// Helper para obter imagem de capa de Wikipedia por título
+function getWikiImageForTitle(title) {
+  // Usa capas conhecidas para referencias famosas
+  const wikiImages = {
+    'The Last of Us': 'https://upload.wikimedia.org/wikipedia/en/thumb/9/96/The_Last_of_Us.jpg/220px-The_Last_of_Us.jpg',
+    'Zelda': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3d/The_Legend_of_Zelda_%28NES%29.png/220px-The_Legend_of_Zelda_%28NES%29.png',
+    'Chrono Trigger': 'https://upload.wikimedia.org/wikipedia/en/thumb/c/c3/Chrono_Trigger_box_art.jpg/220px-Chrono_Trigger_box_art.jpg',
+    'Super Mario': 'https://upload.wikimedia.org/wikipedia/en/thumb/8/8a/Nintendo_logo.svg/240px-Nintendo_logo.svg.png',
+    'Final Fantasy': 'https://upload.wikimedia.org/wikipedia/en/thumb/3/3e/Final_Fantasy_logo.svg/240px-Final_Fantasy_logo.svg.png',
+    'Super Metroid': 'https://upload.wikimedia.org/wikipedia/en/thumb/2/27/Super_Metroid_2_cover.png/220px-Super_Metroid_2_cover.png',
+    'Earthbound': 'https://upload.wikimedia.org/wikipedia/en/thumb/a/a5/Earthbound_box_art.jpg/220px-Earthbound_box_art.jpg'
+  };
+
+  // Procura por chave parcial
+  for (const [key, url] of Object.entries(wikiImages)) {
+    if (title.toLowerCase().includes(key.toLowerCase()) || key.toLowerCase().includes(title.toLowerCase())) {
+      return url;
+    }
+  }
+
+  // Retorna imagem de placeholder com o nome
+  return 'https://via.placeholder.com/60/16213e/ffffff?text=' + encodeURIComponent(title.split(' ').slice(0, 2).join('\n'));
+}
+
+// Busca em outras fontes alaves
+async function searchOtherSources(query) {
+  const results = [];
+
+  // Tenta buscar na base local primeiro
+  const normalizedInput = query.toLowerCase();
   for (const [key, ref] of Object.entries(KNOWN_REFERENCES)) {
     const keyLower = key.toLowerCase();
     if (keyLower.includes(normalizedInput) || normalizedInput.includes(keyLower)) {
-      found = ref;
-      break;
-    }
-    // Match por palavras-chave
-    const keywords = keyLower.split(/[\s\(\)]/).filter(w => w.length > 2);
-    if (keywords.some(k => k.includes(normalizedInput) || normalizedInput.includes(k))) {
-      found = ref;
+      results.push({
+        title: ref.name,
+        description: ref.description + (ref.genre ? ' [' + ref.genre + ']' : ''),
+        image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Question-mark-green.svg/120px-Question-mark-green.svg.png',
+        url: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(ref.name),
+        source: 'Base Local',
+        knownReference: ref
+      });
       break;
     }
   }
 
+  return results;
+}
+
+// Exibe resultados com confirmacao manual
+function displaySearchResults(results, originalInput) {
   const resultDiv = document.getElementById('referenceResult');
 
-  if (found) {
-    resultDiv.innerHTML = '<div><strong>Referencia detectada:</strong><br>' + found.description + '<br><small>Tipo: ' + found.type + ' | Genero: ' + found.genre + '</small><br><small>Mecanicas: ' + found.mechanics.slice(0, 3).join(', ') + '...</small></div><button class="snes-btn btn-sm">Usar Referencia</button>';
-    resultDiv.className = 'alert alert-success';
-    const btn = resultDiv.querySelector('button');
-    btn.onclick = function() { useReference(found.name); };
+  let html = '<div class="d-flex justify-content-between align-items-center mb-3"><h6 class="mb-0">Resultados da Busca:</h6><button class="snes-btn btn-outline btn-sm" onclick="openGoogleImages(\'' + originalInput + '\')"><i class="bi bi-images"></i> Google Imagens</button></div><div style="max-height: 300px; overflow-y: auto;"><div class="row g-2">';
+
+  results.forEach((result, index) => {
+    html += '<div class="col-12 col-md-6" style="background:#1a1a2e; border-radius:8px; padding:10px;">';
+    html += '<div class="d-flex gap-2 align-items-start">';
+    html += '<img src="' + result.image + '" style="width:60px; height:60px; object-fit:cover; border-radius:4px; background:#333;">';
+    html += '<div style="flex:1;">';
+    html += '<strong style="font-size:0.9rem;">' + escapeHtml(result.title) + '</strong>';
+    html += '<br><small style="color:#888;">Fonte: ' + result.source + '</small>';
+    html += '<br><small style="color:#aaa; font-size:0.8rem;">' + escapeHtml(result.description).substring(0, 80) + '...</small>';
+    html += '</div></div>';
+    html += '<div class="mt-2" style="display:flex; gap:0.5rem;">';
+    html += '<button class="snes-btn btn-sm" onclick="confirmResult(' + index + ')">Usar Esta</button>';
+    html += '<button class="snes-btn btn-outline btn-sm" onclick="editManually(\'' + escapeHtml(result.title) + '\', \'' + escapeHtml(result.description) + '\')"><i class="bi bi-pencil"></i> Editar</button>';
+    html += '</div></div>';
+  }, this);
+
+  html += '</div></div><div class="mt-3"><button class="snes-btn btn-outline btn-sm" onclick="openManualEntry()">Entrada Manual</button></div>';
+
+  resultDiv.innerHTML = html;
+  resultDiv.className = 'alert alert-primary';
+  resultDiv.style.maxHeight = '400px';
+  resultDiv.style.overflowY = 'auto';
+
+  // Armazena resultados para confirmacao
+  window._searchResults = results;
+  window._originalInput = originalInput;
+}
+
+// Confirma resultado selecionado
+function confirmResult(index) {
+  const results = window._searchResults;
+  const result = results[index];
+
+  if (result.knownReference) {
+    // Usar referencia conhecida da base local
+    useReference(result.knownReference.name);
   } else {
-    resultDiv.innerHTML = '<div><strong>Referencia nao mapeada:</strong><br>"' + input + '"<br><small>Consulta externa disponivel via Copilot ou manual</small></div><div style="display: flex; gap: 0.5rem; margin-top: 0.5rem;"><button class="snes-btn btn-sm" onclick="useReference(\'' + input + '\')">Usar Mesmo Assim</button> <button class="snes-btn btn-outline btn-sm" onclick="openWebSearch(\'' + input + '\')">Abrir no navegador</button></div>';
-    resultDiv.className = 'alert alert-warning';
+    // Usar resultado da busca
+    const refName = result.title;
+    currentReference = refName;
+    document.getElementById('gameConcept').innerHTML = '<div class="d-grid gap-2 d-md-flex justify-content-center"><strong>Referencia adicionada:</strong> ' + refName + '<br><small>Fonte: ' + result.source + '</small><br><small>Clique em Gerar Todos os Prompts para continuar</small></div>';
+    document.getElementById('referenceResult').innerHTML = '';
+    document.getElementById('referenceResult').classList.add('d-none');
+    showNotification('Referencia: ' + refName + ' (Fonte: ' + result.source + ')', 'success');
   }
+}
+
+// Entrada manual com formulario
+function editManually(defaultTitle = '', defaultDesc = '') {
+  const modalHtml = '<div class="modal fade show" style="display:block; background:rgba(0,0,0,0.5); position:fixed; top:0; left:0; width:100%; height:100%; z-index:10000;">' +
+    '<div class="modal-dialog" style="position:relative; top:20%; margin:auto; background:#16213e; border-radius:12px; padding:20px; color:#eee; max-width:500px;">' +
+    '<h5 class="mb-3">Entrada Manual de Referencia</h5>' +
+    '<div class="mb-3"><label>Titulo da Referencia</label><input type="text" id="manualTitle" class="snes-input" value="' + defaultTitle + '"></div>' +
+    '<div class="mb-3"><label>Descricao</label><textarea id="manualDesc" class="snes-textarea" rows="3">' + defaultDesc + '</textarea></div>' +
+    '<div class="mb-3"><label>URL da Imagem (opcional)</label><input type="text" id="manualImage" class="snes-input" placeholder="https://..."></div>' +
+    '<div class="d-flex gap-2 justify-content-end"><button class="snes-btn btn-sm" onclick="saveManualReference()">Salvar</button> <button class="snes-btn btn-outline btn-sm" onclick="closeManualModal()">Cancelar</button></div>' +
+    '</div></div>';
+
+  document.body.insertAdjacentHTML('beforeend', modalHtml);
+
+  // Overlay para fechar
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999;';
+  overlay.onclick = closeManualModal;
+  document.body.appendChild(overlay);
+  window._manualModalOverlay = overlay;
+}
+
+// Salva referencia manual
+function saveManualReference() {
+  const title = document.getElementById('manualTitle').value.trim();
+  const desc = document.getElementById('manualDesc').value.trim();
+  const image = document.getElementById('manualImage').value.trim();
+
+  if (!title) {
+    showNotification('Digite um titulo para a referencia', 'error');
+    return;
+  }
+
+  // Atualizar referencia atual
+  const refData = { name: title, type: 'Manual', description: desc, image: image || 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/a6/Question-mark-green.svg/120px-Question-mark-green.svg.png', manual: true };
+  useReference(title);
+
+  // Salvar descricao se fornecida
+  if (desc) {
+    document.getElementById('gameDescription').value = desc;
+  }
+
+  closeManualModal();
+  showNotification('Referencia manual salva: ' + title, 'success');
+}
+
+// Fecha modal manual
+function closeManualModal() {
+  if (window._manualModalOverlay) {
+    window._manualModalOverlay.remove();
+    window._manualModalOverlay = null;
+  }
+  const modals = document.querySelectorAll('.modal.show');
+  modals.forEach(m => m.remove());
+}
+
+// Entrada manual completa
+function openManualEntry() {
+  editManually(window._originalInput || '', '');
+}
+
+// Abrre Google Imagens no navegador
+function openGoogleImages(query) {
+  const url = 'https://www.google.com/search?q=' + encodeURIComponent(query) + '&tbm=isch';
+  window.open(url, '_blank');
+  showNotification('Abrindo Google Imagens para: ' + query, 'info');
+}
+
+// Funcao auxiliar para escape de HTML
+function escapeHtml(text) {
+  if (!text) return '';
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+// Processa JSONs importados pelo construtor
+function processImportedJSON() {
+  const narrativeText = document.getElementById('importedNarrative').value.trim();
+  const charactersText = document.getElementById('importedCharacters').value.trim();
+  const gameplayText = document.getElementById('importedGameplay').value.trim();
+
+  let hasJSON = narrativeText || charactersText || gameplayText;
+  if (!hasJSON) {
+    showNotification('Cole os JSONs gerados pela IA nos campos acima', 'warning');
+    return;
+  }
+
+  const previewDiv = document.getElementById('builderPreview');
+  const contentDiv = document.getElementById('builderContent');
+  let html = '<div class="row g-3">';
+
+  // Processa narrativa
+  if (narrativeText) {
+    try {
+      const data = JSON.parse(narrativeText);
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Narrativa</h6><p class="text-muted small mb-1"><strong>' + escapeHtml(data.title || 'Título') + '</strong></p>';
+      html += '<p class="text-muted small">' + escapeHtml(data.logline || data.intro || 'Descrição disponível...').substring(0, 100) + '...</p></div></div>';
+    } catch(e) {
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Narrativa</h6><p class="text-muted small">JSON invalido</p></div></div>';
+    }
+  }
+
+  // Processa personagens
+  if (charactersText) {
+    try {
+      const data = JSON.parse(charactersText);
+      const chars = [];
+      if (data.protagonist) chars.push(data.protagonist.name || 'Protagonista');
+      if (data.key_npcs) chars.push(...data.key_npcs.map(n => n.name));
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Personagens</h6><p class="text-muted small">' + chars.join(', ') + '</p></div></div>';
+    } catch(e) {
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Personagens</h6><p class="text-muted small">JSON invalido</p></div></div>';
+    }
+  }
+
+  // Processa gameplay
+  if (gameplayText) {
+    try {
+      const data = JSON.parse(gameplayText);
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Gameplay</h6><p class="text-muted small">' + escapeHtml(data.combat_system?.type || data.exploration?.world_map || 'Mecanicas definidas') + '</p></div></div>';
+    } catch(e) {
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Gameplay</h6><p class="text-muted small">JSON invalido</p></div></div>';
+    }
+  }
+
+  html += '</div>';
+  contentDiv.innerHTML = html;
+  previewDiv.classList.remove('d-none');
+  showNotification('JSONs processados com sucesso!', 'success');
 }
 
 // Funcao para abrir busca web

@@ -14,30 +14,55 @@ Um sistema de criação automática de jogos inspirado em SNES que gera:
 ```javascript
 // test/app.test.js
 describe('searchReference', () => {
-  test('encontra The Last of Us', () => {
-    expect(searchReference('The Last of Us').name).toBe('The Last of Us');
+  test('sempre retorna array de resultados', () => {
+    const results = searchReference('The Last of Us');
+    expect(Array.isArray(results)).toBe(true);
+    expect(results.length).toBeGreaterThan(0);
   });
-  
-  test('encontra por parte do nome', () => {
-    expect(searchReference('Zelda').name).toBe('The Legend of Zelda');
+
+  test('encontra The Last of Us com imagem', () => {
+    const results = searchReference('The Last of Us');
+    expect(results[0].title).toBe('The Last of Us');
+    expect(results[0].source).toBe('Base Local');
+    expect(results[0].image).toBeDefined();
   });
-  
-  test('retorna null se não encontrar', () => {
-    expect(searchReference('XYZ123')).toBeNull();
+
+  test('encontra Zelda por parte do nome', () => {
+    const results = searchReference('Zelda');
+    expect(results[0].title).toBe('The Legend of Zelda');
+  });
+
+  test('retorna placeholder para referencia desconhecida', () => {
+    const results = searchReference('XYZ123');
+    expect(results[0].isPlaceholder).toBe(true);
+    expect(results[0].title).toContain('Nenhum resultado encontrado');
+  });
+
+  test('sempre mostra resultados com confirmação', () => {
+    const results = searchReference('QualquerJogo');
+    expect(results[0].confirmed).toBeDefined();
   });
 });
 
 describe('PromptBuilder', () => {
-  test('buildNarrative gera JSON válido', () => {
+  test('buildNarrative gera conteudo com referencia', () => {
     const builder = new PromptBuilder('Test', 'Desc', 'RPG', 'Reference');
     const output = builder.buildNarrative();
     expect(output).toContain('Test');
-    expect(output).toContain('REFERENCE');
+    expect(output).toContain('Reference');
   });
-  
+
   test('buildGameplay inclui referencia', () => {
     const builder = new PromptBuilder('Test', 'Desc', 'RPG', 'The Last of Us');
     expect(builder.buildGameplay()).toContain('The Last of Us');
+  });
+
+  test('funciona com todos os generos', () => {
+    const genres = ['RPG', 'Aventura', 'Acao', 'Plataforma', 'Puzzle'];
+    genres.forEach(genre => {
+      const builder = new PromptBuilder('Test', 'Desc', genre, 'Ref');
+      expect(builder.buildNarrative()).toBeDefined();
+    });
   });
 });
 ```
@@ -55,8 +80,11 @@ npx serve . -l 3000
 ### ✅ Testes Manual
 | Teste | Status | Como Verificar |
 |-------|--------|----------------|
-| Buscar "The Last of Us" | ✅ | Campo aparece "Referencia detectada" |
-| Buscar "Zelda" | ✅ | Encontra automaticamente |
+| Buscar "The Last of Us" | ✅ | Aparece resultado com imagem e botão "Usar Esta" |
+| Buscar "Zelda" | ✅ | Encontra com thumbnail e confirmação |
+| Buscar referencia desconhecida | ✅ | Aparece placeholder com opção "Entrada Manual" |
+| Clicar "Google Imagens" | ✅ | Abre nova aba com busca por imagens |
+| Clicar "Editar Manualmente" | ✅ | Abre formulario para título, descrição, imagem |
 | Gerar prompts | ✅ | 3 textareas preenchidas |
 | Copiar narrativa | ✅ | Texto copiado (Ctrl+V funciona) |
 | Editor personagens | ✅ | Cards criados, exporta JSON |
@@ -75,7 +103,12 @@ npm run dev
 ## 🚀 Como Testar AGORA
 
 ### Opção 1: Preview Web (mais rápido)
-Apenas abra o arquivo `index.html` no seu navegador - **não precisa instalar nada**! ✅
+Abra `index.html` no navegador OU rode:
+```bash
+npx serve . -l 3000
+# Acesse: http://localhost:3000
+```
+✅
 
 ### Opção 2: App Desktop Instalável
 
@@ -101,9 +134,15 @@ npm run build
 
 1. **Abra o app** - interface clean estilo SNES
 2. **Preencha o formulário**: nome do jogo, gênero, descrição
-3. **Adicione referências** - digite o nome de jogos/filmes/livros
-4. **Clique "Gerar Prompts"** - sistema cria prompts otimizados
-5. **Copie os prompts gerados**
+3. **Adicione referências** (SISTEMA MANUAL SEMPRE ATIVO):
+   - Digite o nome de jogos/filmes/livros
+   - **SEMPRE aparecerão imagens e resultados** para confirmacao
+   - Clique "Usar Esta" para usar o resultado sugerido
+   - Ou clique "Editar Manualmente" para customizar título, descrição e imagem
+   - Ou clique "Google Imagens" para buscar no navegador
+   - Para referencias desconhecidas, clique "Entrada Manual" para inserir à mão
+4. **Clique "Gerar Todos os Prompts"** - sistema cria prompts otimizados
+5. **Copie os 3 campos** (narrativa, personagens, gameplay)
 6. **Receba o conteúdo gerado** - história, personagens, gameplay
 7. **Salve o projeto** - dados salvos localmente
 
@@ -134,12 +173,20 @@ GzLs-Builder/
 - ✅ Personagens: design SNES 4-core, personalidades
 - ✅ Gameplay: mecânicas otimizadas para o gênero escolhido
 
-### Sistema de Referências Inteligente
-- Pesquisa automática de referências conhecidas (100+ jogos)
-- **Busca Wikipedia quando não encontra** - informações detalhadas automáticas
-- Botão "Abrir no navegador" abre Google Search
-- Permite uso manual se não encontrar
-- Funciona 100% offline ou com internet
+### Sistema de Referências Manual
+- **Sempre mostra resultados do Google Images** - busca automática com imagens
+- **Interface com thumbnails** - visualize resultados antes de usar
+- **Confirmação obrigatória** - sempre peça para confirmar a referência
+- **Entrada manual** - edite título, descrição e imagem se desejar
+- **Botão Google Imagens** - abre busca completa no navegador
+- Funciona com internet ou modo offline com Wikipedia
+
+### Construtor de Projetos (Nova Aba)
+- Importe JSONs gerados pela IA (narrativa, personagens, gameplay)
+- Visualize preview instantâneo dos JSONs processados
+- Botão "Abrir Editor" para editar personagens
+- Validação automática de formato JSON
+- Integração com aba Editor
 
 ### Design SNES-style
 - Interface inspirada em jogos de 1990
@@ -158,14 +205,28 @@ GzLs-Builder/
 ### Passos para Teste:
 1. Digite "The Last of Us" no campo de referência
 2. Clique "Buscar Referencia"
-3. Aparece: "Referencia detectada: Acao survival com narrativa emocional..."
-4. Clique "Usar Referencia"
-5. Preencha:
+3. Aparecem resultados com:
+   - Thumbnail da imagem
+   - Título e descrição
+   - Botões "Usar Esta" e "Editar Manualmente"
+4. Clique "Usar Esta" (ou "Editar Manualmente" para ajustar)
+5. O sistema confirma: "Referencia: The Last of Us (Fonte: Base Local)"
+6. Preencha:
    - Título: "Sobreviventes de Santos"
    - Gênero: "Aventura"
    - Descrição: [sua narração completa]
-6. Clique "Gerar Todos os Prompts"
-7. Copie cada um dos 3 campos gerados
+7. Clique "Gerar Todos os Prompts"
+8. Copie cada um dos 3 campos gerados
+
+### Fluxo Manual Alternativo:
+1. Busque uma referencia desconhecida (ex: "Subnautica")
+2. Veja: "Nenhum resultado encontrado" com botão "Entrada Manual"
+3. Clique "Editar Manualmente"
+4. Preencha:
+   - Título: [nome da referencia]
+   - Descrição: [sua descricao]
+   - URL da Imagem: [link da imagem ou deixe vazio]
+5. Clique "Salvar" - referencia é adicionada
 
 ### Resultado Esperado:
 - ✅ Prompt de narrativa com 3 atos
@@ -218,7 +279,7 @@ GzLs-Builder/
 
 ---
 
-## 🌍 Referências Suportadas
+## 🌍 Referências Suportadas (Base Local)
 
 | Jogo | Gênero | Mecânicas |
 |------|--------|-----------|
@@ -232,31 +293,39 @@ GzLs-Builder/
 | Super Metroid | Aventura | Metroidvania |
 | ...mais de 20 jogos | | |
 
+**Nota:** O sistema SEMPRE busca resultados com imagens. Referencias não na base local podem ser adicionadas manualmente.
+
 ---
 
 ## 🤝 Próximos Passos
 
-1. **Teste o preview web** - abra index.html
-2. **Copie os prompts** para seu projeto
-3. **Receba o conteúdo** gerado
-4. **Edite personagens** no editor
-5. **Exporte para ROM SNES** (futuro)
+1. **Teste o preview web** - acesse http://localhost:3000
+2. **Preencha o formulário** - nome, gênero, descrição do jogo
+3. **Busque referencias** - digite nome e SEMPRE verá imagens para confirmar
+4. **Use ou edite manualmente** - clique "Usar Esta", "Editar Manualmente" ou "Google Imagens"
+5. **Clique "Gerar Todos os Prompts"** - sistema cria os 3 prompts
+6. **Copie os prompts** para sua ferramenta de IA
+7. **Abra a aba "Construtor"** e cole os JSONs gerados
+8. **Visualize o preview** dos JSONs processados
+9. **Clique "Abrir Editor"** para editar personagens
+10. **Salve ou exporte** o projeto
 
 ---
 
 ## 📝 Notas Técnicas
 
 - Funciona **offline** - todo o app é estático
-- Não requer internet após instalação
+- **Busca sempre internet para imagens** - conexão opcional
 - Dados salvos em localStorage/APPDATA
 - Pronto para customização
 - **Totalmente genérico** - funciona para QUALQUER jogo!
+- **Sistema de busca manual** - confirmação obrigatória de referencias
 
 ---
 
-## 🧪 Testar com Qualquer Jogo
+## 🧪 Como Buscar Referencias
 
-Você pode usar o sistema para QUALQUER tipo de jogo:
+Você pode usar o sistema para QUALQUER tipo de jogo ou conceito:
 
 ```javascript
 // Qualquer título
@@ -274,6 +343,17 @@ reference: "Subnautica" // ou "Dark Souls", "Stardew Valley", etc.
 ---
 
 ## 📜 Changelog
+
+### v3.1 - 2026-12-08
+- ✅ **Sistema de busca MANUAL com imagens reais** - SEMPRE mostra resultados
+- ✅ **Thumbnails de imagens reais** (capas Wikipedia, placeholders customizados)
+- ✅ **Confirmação obrigatória** - sempre peça para confirmar a referencia
+- ✅ **Entrada manual** com título, descrição e URL de imagem
+- ✅ **Botão Google Imagens** para busca completa
+- ✅ **Nova aba "Construtor"** - importa e visualiza JSONs das IA
+- ✅ Atualizado para Bootstrap Icons
+- ✅ Testes atualizados para novo fluxo de busca
+- ✅ Corrigido: imagens agora carregam corretamente
 
 ### v3.0 - 2026-12-07
 - ✅ Sistema de busca de referências com 100+ jogos

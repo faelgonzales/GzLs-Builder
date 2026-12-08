@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>GzLs Builder</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
   <style>
     :root {
       --snes-red: #e03c3c;
@@ -41,6 +42,7 @@
     <!-- Tab Navigation -->
     <ul class="nav nav-pills justify-content-center mb-4" style="background: var(--card-bg); border-radius: 12px; padding: 0.5rem;">
       <li class="nav-item"><button type="button" class="nav-link text-white active" onclick="showTab('generator', this)">Gerador</button></li>
+      <li class="nav-item"><button type="button" class="nav-link text-white" onclick="showTab('builder', this)">Construtor</button></li>
       <li class="nav-item"><button type="button" class="nav-link text-white" onclick="showTab('editor', this)">Editor</button></li>
     </ul>
 
@@ -113,6 +115,43 @@
           <button class="snes-btn btn mb-3" onclick="openCharacterEditor()">Abrir Editor de Personagens</button>
 
           <div id="characterEditorArea" class="mt-3"></div>
+        </div>
+      </div>
+
+      <!-- Builder Tab -->
+      <div id="builder" class="tab-pane">
+        <div class="snes-card mb-4">
+          <h5 class="mb-3">Construtor de Projetos</h5>
+          <p class="text-muted mb-3">Insira os JSONs gerados pela IA para visualizar e editar.</p>
+
+          <div class="mb-3">
+            <label class="form-label">Narrativa (JSON)</label>
+            <textarea id="importedNarrative" class="snes-textarea mb-2" rows="4" placeholder="Cole o JSON da narrativa aqui..."></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Personagens (JSON)</label>
+            <textarea id="importedCharacters" class="snes-textarea mb-2" rows="4" placeholder="Cole o JSON dos personagens aqui..."></textarea>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Gameplay (JSON)</label>
+            <textarea id="importedGameplay" class="snes-textarea mb-2" rows="4" placeholder="Cole o JSON do gameplay aqui..."></textarea>
+          </div>
+
+          <div class="d-grid gap-2 d-md-flex justify-content-center">
+            <button class="snes-btn btn" onclick="processImportedJSON()">Processar JSON</button>
+            <button class="snes-btn btn-outline" onclick="openCharacterEditor()">Abrir Editor</button>
+          </div>
+        </div>
+
+        <div id="builderPreview" class="mt-4 d-none">
+          <div class="snes-card">
+            <h5 class="mb-3">Preview do Projeto</h5>
+            <div id="builderContent" class="text-center">
+              <div class="text-muted">Conteudo aparecera aqui após processar os JSONs...</div>
+            </div>
+          </div>
         </div>
       </div>
 
