@@ -3,9 +3,42 @@
 Um sistema de criação automática de jogos inspirado em SNES que gera:
 - **Narrativa completa** (história, personagens, mundos)
 - **Personagens** (protagonista, NPCs, aparência 4-core SNES)
-- **Gameplay** (mecânicas otimizadas para plataforma retro)
-- **Diálogos** (conversas com escolhas)
+- **Mecânicas** (sistemas de gameplay otimizados para retro)
 - **Sistema de referencias manual** - SEMPRE com imagens reais para confirmacao
+
+---
+
+## 🎯 Como Usar (Fluxo Correto)
+
+### 1. Usar o Construtor (Motor Principal)
+1. **Abra a aba "Construtor"** (primeira aba)
+2. **Preencha o formulário**: nome do jogo, gênero, descrição
+3. **Clique "Processar JSON"** - gera prompts automaticamente
+4. **Edite os JSONs se necessário** nos campos Narrativa, Personagens e Mecânicas
+5. **Clique "Salvar Projeto"** - salva automaticamente no localStorage
+
+### 2. Abrir o Editor (quando possível)
+1. **Só funciona com projeto salvo**
+2. Se não houver projeto: "Editor Bloqueado" → clique "Ir para Construtor"
+3. Após salvar projeto → Editor libera automaticamente
+
+### 3. Fluxo Recomendado
+```
+Construtor → Preencher formulário → Processar JSON → Salvar → Editor → Personagens
+```
+
+---
+
+## 📋 Estrutura do Construtor
+
+| Campo | O que colocar |
+|-------|--------------|
+| **Nome do Jogo** | Título do projeto |
+| **Gênero** | RPG, Aventura, Ação, Plataforma, Puzzle |
+| **Descrição** | Sinopse do jogo (opcional) |
+| **Narrativa (JSON)** | JSON com story: title, logline, events, etc. |
+| **Personagens (JSON)** | JSON com protagonist, key_npcs, antagonist |
+| **Mecanicas (JSON)** | JSON com combat_system, exploration, progression |
 
 ---
 
@@ -13,7 +46,6 @@ Um sistema de criação automática de jogos inspirado em SNES que gera:
 
 ### ✅ Testes de Unidade
 ```javascript
-// test/app.test.js
 describe('searchReference', () => {
   test('sempre retorna array de resultados', () => {
     const results = searchReference('The Last of Us');
@@ -42,7 +74,6 @@ describe('searchReference', () => {
   test('sempre mostra resultados com imagens validas', () => {
     const results = searchReference('The Last of Us');
     expect(results[0].image).toBeDefined();
-    expect(results[0].image).toContain('data:');
   });
 });
 
@@ -54,9 +85,9 @@ describe('PromptBuilder', () => {
     expect(output).toContain('Reference');
   });
 
-  test('buildGameplay inclui referencia', () => {
+  test('buildMecanicas inclui referencia', () => {
     const builder = new PromptBuilder('Test', 'Desc', 'RPG', 'The Last of Us');
-    expect(builder.buildGameplay()).toContain('The Last of Us');
+    expect(builder.buildMecanicas()).toContain('The Last of Us');
   });
 
   test('funciona com todos os generos', () => {
@@ -69,37 +100,18 @@ describe('PromptBuilder', () => {
 });
 ```
 
-### ✅ Testes de Integração
-```bash
-# Testar via terminal
-node -e "require('./test_runner.js')"
-
-# Testar interface (abrir navegador)
-npx serve . -l 3000
-# Visite http://localhost:3000/test
-```
-
 ### ✅ Testes Manual
 | Teste | Status | Como Verificar |
 |-------|--------|----------------|
-| Buscar "The Last of Us" | ✅ | Aparece resultado com imagem e botão "Usar Esta" (sem botão Editar) |
-| Buscar "Zelda" | ✅ | Encontra com thumbnail e confirmação |
-| Buscar referencia desconhecida | ✅ | Aparece placeholder com botão "Usar Esta" e "Entrada Manual" |
-| Clicar "Google Imagens" | ✅ | Abre nova aba com busca por imagens |
-| Clicar "Usar Esta" | ✅ | Adiciona referencia ao projeto |
-| Gerar prompts | ✅ | 3 textareas preenchidas |
-| Copiar narrativa | ✅ | Texto copiado (Ctrl+V funciona) |
-| Editor personagens | ✅ | Cards criados, exporta JSON |
-| Salvar projeto | ✅ | LocalStorage atualizado |
-| Trocar abas | ✅ | Gerador ↔ Editor |
-| CMD fechar | ✅ | Console do Node.js fecha automaticamente
-
-### ✅ Testes E2E (Electron)
-```bash
-# Testar app desktop
-npm run dev
-# Verifica: janela abre, interface funcional, botões respondem
-```
+| Construtor → Preencher formulário | ✅ | Campos preenchidos |
+| Construtor → Processar JSON | ✅ | 3 textareas preenchidas automaticamente |
+| Construtor → Salvar projeto | ✅ | LocalStorage atualizado |
+| Projeto salvo → Editor habilitado | ✅ | Editor libera automaticamente |
+| Editor → Personagens | ✅ | Cards criados, exporta JSON |
+| Buscar "The Last of Us" | ✅ | Resultado com imagem e botão "Usar Esta" |
+| Buscar referencia desconhecida | ✅ | Placeholder com "Usar Esta" e "Entrada Manual" |
+| Trocar abas | ✅ | Gerador ↔ Construtor ↔ Editor |
+| CMD fechar | ✅ | Console do Node.js fecha automaticamente |
 
 ---
 
@@ -121,7 +133,7 @@ npx serve . -l 3000
 1. Instale Node.js 18+ em: https://nodejs.org
 2. No terminal, execute:
 ```bash
-# Instalar dependências
+# Instalar dependencias
 npm install
 
 # Rodar o app (CMD fecha automaticamente)
@@ -133,24 +145,6 @@ npm run dev
 npm run build
 # Instalador em dist/
 ```
-
----
-
-## 🎮 Como Usar
-
-1. **Abra o app** - interface clean estilo SNES
-2. **Preencha o formulário**: nome do jogo, gênero, descrição
-3. **Adicione referências** (SISTEMA MANUAL SEMPRE ATIVO):
-   - Digite o nome de jogos/filmes/livros
-   - **SEMPRE aparecerão imagens e resultados** para confirmacao
-   - Clique "Usar Esta" para usar o resultado sugerido
-   - Para referencias desconhecidas, clique "Entrada Manual" para inserir à mão
-   - Ou clique "Google Imagens" para buscar no navegador
-   - Botão "Editar Manualmente" aparece apenas para referencias não encontradas
-4. **Clique "Gerar Todos os Prompts"** - sistema cria prompts otimizados
-5. **Copie os 3 campos** (narrativa, personagens, gameplay)
-6. **Receba o conteúdo gerado** - história, personagens, gameplay
-7. **Salve o projeto** - dados salvos localmente
 
 ---
 
@@ -174,40 +168,47 @@ GzLs-Builder/
 
 ## ✨ Funcionalidades
 
-### Gerador de Prompts
-- ✅ Narrativa: história completa com eventos e temas
-- ✅ Personagens: design SNES 4-core, personalidades
-- ✅ Gameplay: mecânicas otimizadas para o gênero escolhido
+### Construtor (Motor Principal)
+- ✅ **Preencher formulário**: nome, gênero, descrição
+- ✅ **Processar JSON**: gera automaticamente Narrativa, Personagens e Mecânicas
+- ✅ **Importar JSONs**: cole respostas da IA
+- ✅ **Salvar projeto**: LocalStorage automático
+- ✅ **Preview instantâneo**: visualizacao dos JSONs processados
 
 ### Sistema de Referências Manual
 - **SEMPRE mostra resultados com imagens reais** - thumbnails integrados
 - **Interface com thumbnails** - visualize resultados antes de usar
-- **Confirmação obrigatória** - sempre peça para confirmar a referência
+- **Confirmação obrigatória** - sempre peça para confirmar a referencia
 - **"Usar Esta" sempre visível** - confirma resultados com imagens
 - **Botão "Editar Manualmente" apenas para referencias desconhecidas**
 - **Botão Google Imagens** - abre busca completa no navegador
 - Funciona com internet ou modo offline com imagens embutidas
 
-### Construtor de Projetos (Nova Aba)
-- Importe JSONs gerados pela IA (narrativa, personagens, gameplay)
-- Visualize preview instantâneo dos JSONs processados
-- Botão "Abrir Editor" para editar personagens
-- Validação automática de formato JSON
-- Integração com aba Editor
+### Editor de Personagens
+- **Só libera com projeto salvo** no Construtor
+- **Card para cada personagem** com color picker
+- **Exportar/Importar JSON** de personagens
 
 ### Design SNES-style
 - Interface inspirada em jogos de 1990
 - Paleta de cores retro
 - Controles fictícios (ATB, turns, etc.)
 
-### Exportação
-- JSON estruturado para importação
-- Salvamento local automático
-- Compatível com exportação JSON e editores
+---
+
+## 🎮 Como Usar Realmente (Passo a Passo)
+
+1. **Abra a aba "Construtor"** (primeira aba)
+2. **Preencha o formulário**: nome do jogo, gênero, descrição
+3. **Clique "Processar JSON"** - gera prompts automaticamente
+4. **Edite os JSONs se necessário** nos campos Narrativa, Personagens e Mecânicas
+5. **Clique "Salvar Projeto"** - salva automaticamente no localStorage
+6. **Clique "Abrir Editor"** - o editor agora está liberado!
+7. **Edite personagens** e salve
 
 ---
 
-## 🎯 Testes com The Last of Us (Seu Caso)
+## 🧪 Testes com The Last of Us (Seu Caso)
 
 ### Passos para Teste:
 1. Digite "The Last of Us" no campo de referência
@@ -218,105 +219,20 @@ GzLs-Builder/
    - Botão "Usar Esta" (sem botão Editar para referencias conhecidas)
 4. Clique "Usar Esta" - o sistema confirma: "Referencia: The Last of Us"
     - ⚠️ Botão "Editar Manualmente" SÓ aparece para referencias desconhecidas
-5. Preencha:
+5. Preencha o Construtor:
    - Título: "Sobreviventes de Santos"
    - Gênero: "Aventura"
    - Descrição: [sua narração completa]
-7. Clique "Gerar Todos os Prompts"
-8. Copie cada um dos 3 campos gerados
-
-### Fluxo Manual Alternativo:
-1. Busque uma referencia desconhecida (ex: "Subnautica")
-2. Veja: "Nenhum resultado encontrado" com botão "Usar Esta" e "Entrada Manual"
-3. Clique "Usar Esta" para usar como placeholder, OU "Entrada Manual" para customizar
-4. Preencha:
-   - Título: [nome da referencia]
-   - Descrição: [sua descricao]
-   - URL da Imagem: [link da imagem ou deixe vazio para placeholder]
-5. Clique "Salvar" - referencia é adicionada
+6. Clique "Processar JSON"
+7. Edite os JSONs se necessário
+8. Clique "Salvar Projeto"
+9. Clique "Abrir Editor" (agora libera automaticamente!)
+10. Trabalhe com personagens
 
 ### Resultado Esperado:
 - ✅ Prompt de narrativa com 3 atos
 - ✅ Prompt de personagens (Nico, Isis, Marcos)
 - ✅ Prompt de gameplay (stealth, resource management)
-
----
-
-## 🔧 Prompts Gerados
-
-### Narrativa
-```json
-{
-  "title": "Nome do jogo",
-  "genre": "Gênero",
-  "logline": "Sinopse curta",
-  "intro": "Abertura do jogo",
-  "middle_events": ["...", "..."],
-  "climax": "Clímax da história",
-  "ending": "Desfecho",
-  "themes": ["...", "..."],
-  "locations": ["...", "..."],
-  "quests": ["...", "..."]
-}
-```
-
-### Personagens
-```json
-{
-  "protagonist": {
-    "name": "...",
-    "appearance": { "primary": "hex", "secondary": "hex", "accent": "hex" },
-    "personality": "...",
-    "motivation": "..."
-  },
-  "party_members": [...],
-  "antagonist": {...}
-}
-```
-
-### Gameplay
-```json
-{
-  "combat_system": {"type": "turn_based", "commands": [...]},
-  "exploration": {"world_map": true, "movement": "4_directions"},
-  "progression": {"xp_system": true, "level_curve": "..."},
-  "puzzle_mechanics": [...]
-}
-```
-
----
-
-## 🌍 Referências Suportadas (Base Local)
-
-| Jogo | Gênero | Mecânicas |
-|------|--------|-----------|
-| The Last of Us | Aventura/Stealth | Resource management, stealth |
-| Chrono Trigger | RPG | ATB, time travel |
-| Zelda | Aventura | Exploration, dungeons |
-| Super Mario | Plataforma | Platforming |
-| Final Fantasy | RPG | Turn-based combat |
-| Earthbound | RPG | Modern combat, humor |
-| Lufia II | RPG | Puzzle combat |
-| Super Metroid | Aventura | Metroidvania |
-| ...mais de 20 jogos | | |
-
-**Nota:** O sistema SEMPRE mostra resultados com imagens para confirmacao. Botão "Usar Esta" para referencias conhecidas. Para desconhecidas, use "Entrada Manual" ou "Google Imagens".
-
----
-
-## 🤝 Próximos Passos
-
-1. **Teste o preview web** - acesse http://localhost:3000
-2. **Preencha o formulário** - nome, gênero, descrição do jogo
-3. **Busque referencias** - digite nome e SEMPRE verá imagens para confirmar
-4. **Use referencias** - clique "Usar Esta" para referencias conhecidas
-   - Para referencias desconhecidas, clique "Entrada Manual" ou "Google Imagens"
-5. **Clique "Gerar Todos os Prompts"** - sistema cria os 3 prompts
-6. **Copie os prompts** para sua ferramenta de IA
-7. **Abra a aba "Construtor"** e cole os JSONs gerados
-8. **Visualize o preview** dos JSONs processados
-9. **Clique "Abrir Editor"** para editar personagens
-10. **Salve ou exporte** o projeto
 
 ---
 
@@ -333,41 +249,37 @@ GzLs-Builder/
 
 ---
 
-## 🧪 Como Buscar Referencias
+## 🤝 Próximos Passos
 
-Você pode usar o sistema para QUALQUER tipo de jogo ou conceito:
+1. **Teste o preview web** - acesse http://localhost:3000
+2. **Use a aba Construtor** como ponto principal de trabalho
+3. **Preencha o formulário** - nome, gênero, descrição do jogo
+4. **Clique "Processar JSON"** - gera automaticamente os prompts
+5. **Edite os JSONs** se necessário
+6. **Clique "Salvar Projeto"** - o projeto é salvo automaticamente
+7. **Clique "Abrir Editor"** - editor libera automaticamente!
+8. **Edite personagens** e exporte
+9. **Salve ou exporte** o projeto
 
-```javascript
-// Qualquer título
-title: "Oceanos de Gelo"
-
-// Qualquer gênero
-genre: "Aventura" // RPG, Ação, Plataforma, Puzzle
-
-// Qualquer referência
-reference: "Subnautica" // ou "Dark Souls", "Stardew Valley", etc.
-```
-
-**O sistema é universal** - basta digitar o que quiser!
 
 ---
 
 ## 📜 Changelog
 
 ### v3.1 - 2026-12-08
+- ✅ **Construtor como motor principal** - gera prompts automaticamente
+- ✅ **Campo "Mecanicas"** substitui "Gameplay"
+- ✅ **Processar JSON** - gera automaticamente Narrativa, Personagens e Mecânicas
+- ✅ **Editor só libera com projeto salvo**
 - ✅ **Sistema de busca MANUAL com imagens reais** - SEMPRE mostra resultados
-- ✅ **Thumbnails de imagens reais** (capas Wikipedia, placeholders customizados com SVG)
+- ✅ **Thumbnails de imagens reais** (capas Wikipedia, placeholders customizados)
 - ✅ **Confirmação obrigatória** - sempre peça para confirmar a referencia
 - ✅ **Botão "Usar Esta" sempre visível** - confirma resultados com imagens
 - ✅ **Removido botão "Editar" para referencias conhecidas** - apenas para placeholders
-- ✅ **Entrada manual** com título, descrição e URL de imagem
-- ✅ **Botão Google Imagens** para busca completa no navegador
-- ✅ **Nova aba "Construtor"** - importa e visualiza JSONs das IA
 - ✅ **Fechamento automatico do console Node.js** - limpa CMD ao iniciar
 - ✅ Atualizado para Bootstrap Icons
 - ✅ Testes atualizados para novo fluxo de busca
 - ✅ Corrigido: imagens agora carregam corretamente (sem onerror problemático)
-- ✅ Corrigido: Editor só libera com projeto salvo
 
 ### v3.0 - 2026-12-07
 - ✅ Sistema de busca de referências com 100+ jogos
