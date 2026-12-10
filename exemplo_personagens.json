@@ -1,0 +1,24 @@
+{
+  "protagonist": {
+    "name": "Aventurero Lucas",
+    "motivation": "Salvar sua família capturada pelos sombras",
+    "appearance": {
+      "colors": ["#ff6b6b"],
+      "primary": "#ff6b6b"
+    }
+  },
+  "key_npcs": [
+    {
+      "name": "Maga Elara",
+      "relationship": "Guia no vilarejo oculto"
+    },
+    {
+      "name": "Soldado Rufus",
+      "relationship": "Aliado na primeira fase"
+    }
+  ],
+  "antagonist": {
+    "name": "Sombrio Malachar",
+    "motivation": "Domar o reino através da destruição"
+  }
+}

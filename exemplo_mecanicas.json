@@ -1,0 +1,12 @@
+{
+  "combat_system": {
+    "type": "turn_based",
+    "description": "Combate por turnos com esquema de ataque e defesa clássico SNES"
+  },
+  "exploration": {
+    "mechanic": "Overworld com transição para zonas individuais"
+  },
+  "progression": {
+    "system": "Level-based com stats evoluindo"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "title": "A Sombra do Reino Esquecido",
+  "logline": "Um jovem aventureiro descobre segredos antigos sobre um reino esquecido, enfrentando sombras que ameaçam seu mundo.",
+  "acts": [
+    {
+      "title": "A Chamada",
+      "description": "Lucas descobre o mapa antigo que revela o local de seu tio desaparecido"
+    },
+    {
+      "title": "O Vilarejo Oculto",
+      "description": "Encontra Elara, que revela verdades sobre as sombras"
+    },
+    {
+      "title": "A Batalha Final",
+      "description": "Lucas enfrenta Malachar em sua fortaleza abandonada"
+    }
+  ]
+}

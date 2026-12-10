@@ -1,7 +1,8 @@
-// GzLs Builder v3.0 - Sistema de Geracao de Jogos
-// Construtor como motor principal
+// GzLs Builder v3.2 - Motor Principal Reescrito
+// Permite importar arquivos JSON e gerar prototipos de jogos SNES reais
 
 let currentReference = null;
+let currentProject = null;
 
 // Notificacoes
 function showNotification(message, type = 'info') {
@@ -19,11 +20,11 @@ function showNotification(message, type = 'info') {
 
 // Helper para obter imagem de capa
 function getWikiImageForTitle(title) {
-  const initials = title ? title.substring(0, 2).toUpperCase() : '??';
+  const initials = title && typeof title === 'string' ? title.substring(0, 2).toUpperCase() : '??';
   return 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60"><rect width="60" height="60" fill="#16213e"/><text x="30" y="40" font-size="20" fill="#00ff00" text-anchor="middle" font-family="Arial">' + initials + '</text></svg>');
 }
 
-// Funcao auxiliar para escape de HTML
+// Escape HTML
 function escapeHtml(text) {
   if (!text) return '';
   const div = document.createElement('div');
@@ -42,17 +43,63 @@ class PromptBuilder {
 
   buildNarrative() {
     const refText = this.reference ? '\n\nREFERENCIA: ' + this.reference : '';
-    return 'Voce e um roteirista de jogos para SNES. Crie uma narrativa completa para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie umahistoria envolvente com inicio, meio e fim\n2. Defina universo, conflitos e temas principais\n3. Forneca detalhamento de eventos-chave\n4. Inclua ganchos para gameplay\n5. Use referencia de jogos clasicos como inspiracao\n\nIDEA DO JOGO: ' + this.title + '\nDescricao: ' + this.description + '\nGenero: ' + (this.genre || 'action-adventure') + refText + '\n\nFORMATO: JSON';
+    return {
+      title: this.title,
+      logline: this.description || 'Historia de um jogo SNES',
+      acts: [
+        { act: 1, title: 'Inicio', description: 'Introducao ao mundo e personagem principal' },
+        { act: 2, title: 'Meio', description: 'Conflito central e desenvolvo' },
+        { act: 3, title: 'Fim', description: 'Resolucao e conclusao' }
+      ],
+      themes: ['aventura', 'sobrevivencia'],
+      reference: this.reference
+    };
   }
 
   buildCharacters() {
-    const refText = this.reference ? '\nREFERENCIA: ' + this.reference : '';
-    return 'Voce e um designer de personagens para jogos SNES. Crie personagens para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Crie 1 protagonista com motivacao clara\n2. Crie 3-5 NPCs com personalidades distintas\n3. Defina apariancia com paleta de 4 cores\n4. Inclua historia e motivacoes\n\nIDEA DO JOGO: ' + this.title + '\nDescricao: ' + this.description + '\nGenero: ' + (this.genre || 'RPG') + refText + '\n\nFORMATO: JSON';
+    return {
+      protagonist: {
+        name: this.title + ' Hero',
+        motivation: 'Salvar o mundo',
+        personality: 'Corajoso e determinado',
+        appearance: {
+          primary: '#ff0000',
+          colors: ['#ff0000', '#00ff00', '#0000ff', '#ffff00']
+        }
+      },
+      key_npcs: [
+        { name: 'Mentor', relationship: 'Guia sabio', motivation: 'Ajudar o herói' },
+        { name: 'Aliado 1', relationship: 'Companheiro de jornada', motivation: 'Conquistar o reino' },
+        { name: 'Vilao', relationship: 'Oponente principal', motivation: 'Dominar o mundo' }
+      ],
+      antagonist: {
+        name: this.title + ' Tyrant',
+        motivation: 'Vingança contra o reino antigo'
+      }
+    };
   }
 
   buildMecanicas() {
-    const refText = this.reference ? '\nREFERENCIA: ' + this.reference : '';
-    return 'Voce e um designer de jogos para SNES. Crie mecanicas de jogo para o jogo "' + this.title + '".\n\nINSTRUCAOES:\n1. Defina sistema de combate (turnos ou tempo real)\n2. Crie sistemas de progressao\n3. Inclua puzzles e desafios\n4. Defina controles SNES padrao\n\nIDEA: ' + this.title + '\nGENERO: ' + (this.genre || 'RPG') + '\nDescricao: ' + this.description + refText + '\n\nFORMATO: JSON';
+    const combatTypes = ['turn_based', 'real_time', 'action_rpg'];
+    return {
+      combat_system: {
+        type: combatTypes[0],
+        description: 'Combate por turnos com 4 personagens',
+        actions: ['ataque', 'defesa', 'magia', 'item'],
+        timing: 'ATB-style'
+      },
+      exploration: {
+        mechanic: 'overworld',
+        features: ['mapa', 'npcs', 'tesouros', 'inimigos'],
+        traversal: ['caminho_principal', 'ativos_laterais']
+      },
+      progression: {
+        level_up: true,
+        experience: true,
+        items: true,
+        equipment: true
+      }
+    };
   }
 }
 
@@ -75,15 +122,18 @@ function processBuilderInput() {
 
   // Gerar prompts automaticamente ou usar JSON importado
   if (!narrativeText) {
-    document.getElementById('importedNarrative').value = builder.buildNarrative();
+    const narrative = builder.buildNarrative();
+    document.getElementById('importedNarrative').value = JSON.stringify(narrative, null, 2);
   }
 
   if (!charactersText) {
-    document.getElementById('importedCharacters').value = builder.buildCharacters();
+    const characters = builder.buildCharacters();
+    document.getElementById('importedCharacters').value = JSON.stringify(characters, null, 2);
   }
 
   if (!gameplayText) {
-    document.getElementById('importedGameplay').value = builder.buildMecanicas();
+    const mechanics = builder.buildMecanicas();
+    document.getElementById('importedGameplay').value = JSON.stringify(mechanics, null, 2);
   }
 
   // Processar todos os JSONs
@@ -104,14 +154,23 @@ function processImportedJSON() {
 
   const previewDiv = document.getElementById('builderPreview');
   const contentDiv = document.getElementById('builderContent');
+
+  // Limpa conteudo anterior antes de renderizar
+  contentDiv.innerHTML = '';
   let html = '<div class="row g-3">';
 
   // Processa narrativa
   if (narrativeText) {
     try {
       const data = JSON.parse(narrativeText);
-      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Narrativa</h6><p class="text-muted small mb-1"><strong>' + escapeHtml(data.title || 'Título') + '</strong></p>';
-      html += '<p class="text-muted small">' + escapeHtml(data.logline || data.intro || 'Descricao disponivel...').substring(0, 100) + '...</p></div></div>';
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Narrativa</h6>';
+      html += '<p class="text-muted small mb-1"><strong>' + escapeHtml(data.title || 'Título') + '</strong></p>';
+      const logline = data.logline || data.intro || 'Descricao disponivel...';
+      html += '<p class="text-muted small">' + escapeHtml(logline).substring(0, 100) + (logline.length > 100 ? '...' : '') + '</p>';
+      if (data.acts && Array.isArray(data.acts)) {
+        html += '<small class="text-info">Atos: ' + data.acts.length + '</small>';
+      }
+      html += '</div></div>';
     } catch(e) {
       html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Narrativa</h6><p class="text-muted small">JSON invalido</p></div></div>';
     }
@@ -121,12 +180,61 @@ function processImportedJSON() {
   if (charactersText) {
     try {
       const data = JSON.parse(charactersText);
+      console.log('Personagens JSON parseado:', JSON.stringify(data, null, 2));
       const chars = [];
-      if (data.protagonist) chars.push(data.protagonist.name || 'Protagonista');
-      if (data.key_npcs) chars.push(...data.key_npcs.map(n => n.name));
-      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Personagens</h6><p class="text-muted small">' + chars.join(', ') + '</p></div></div>';
+
+      // Detecta se é um array de personagens simples (do editor)
+      if (Array.isArray(data)) {
+        data.forEach(char => {
+          chars.push({
+            name: char.name || 'NPC',
+            role: char.role || 'npc',
+            color: char.color || '#00aaff'
+          });
+        });
+      } else {
+        // Formato estruturado com protagonist, key_npcs, antagonist
+        if (data.protagonist) {
+          chars.push({
+            name: data.protagonist.name || 'Protagonista',
+            role: 'Protagonista',
+            color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+          });
+        }
+        if (data.key_npcs && Array.isArray(data.key_npcs)) {
+          data.key_npcs.forEach(npc => {
+            chars.push({
+              name: npc.name || 'NPC',
+              role: 'NPC',
+              color: npc.color || '#00aaff'
+            });
+          });
+        }
+        if (data.antagonist) {
+          chars.push({
+            name: data.antagonist.name || 'Antagonista',
+            role: 'Antagonista',
+            color: data.antagonist.color || '#ff0000'
+          });
+        }
+        // Também verifica array padrão de personagens
+        if (data.characters && Array.isArray(data.characters)) {
+          data.characters.forEach(char => {
+            chars.push({
+              name: char.name || 'NPC',
+              role: char.role || 'npc',
+              color: char.color || '#00aaff'
+            });
+          });
+        }
+      }
+
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Personagens (' + chars.length + ')</h6>';
+      const charList = chars.map(c => '<span style="color:' + c.color + '">' + escapeHtml(c.name) + '</span>').join(', ');
+      html += '<p class="text-muted small">' + charList + '</p></div></div>';
     } catch(e) {
-      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Personagens</h6><p class="text-muted small">JSON invalido</p></div></div>';
+      console.error('Erro ao parsear Personagens:', e.message, 'Text:', charactersText.substring(0, 200));
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-danger">✗ Personagens</h6><p class="text-muted small">Erro: ' + escapeHtml(e.message) + '</p></div></div>';
     }
   }
 
@@ -135,19 +243,80 @@ function processImportedJSON() {
     try {
       const data = JSON.parse(gameplayText);
       const mechanicType = data.combat_system?.type || data.mechanics?.type || 'turn_based';
-      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Mecanicas</h6><p class="text-muted small">' + escapeHtml(mechanicType) + '</p></div></div>';
+      const combatDesc = data.combat_system?.description || data.combat_system?.type || 'Sistema de combate';
+      html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-success">✓ Mecanicas</h6>';
+      html += '<p class="text-muted small mb-1">' + escapeHtml(mechanicType.replace('_', ' ').toUpperCase()) + '</p>';
+      html += '<small class="text-info">' + escapeHtml(combatDesc) + '</small></div></div>';
     } catch(e) {
       html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-warning">Mecanicas</h6><p class="text-muted small">JSON invalido</p></div></div>';
     }
   }
 
   html += '</div>';
+  // Renderiza preview mais detalhado
+  if (narrativeText || charactersText || gameplayText) {
+    html += '<div class="mt-4 snes-card"><h6 class="mb-3 text-success">Preview Detalhado</h6>';
+    if (narrativeText) {
+      try {
+        const data = JSON.parse(narrativeText);
+        html += '<div class="mb-3"><strong class="text-success">📖 Narrativa:</strong><br>' + escapeHtml(data.title || 'Título') + '</div>';
+        if (data.logline) html += '<p class="text-muted small mb-2">' + escapeHtml(data.logline.substring(0, 150)) + '</p>';
+        if (data.acts && Array.isArray(data.acts) && data.acts.length > 0) {
+          html += '<div class="ms-3"><strong>Atos:</strong><br>';
+          data.acts.slice(0, 3).forEach(act => {
+            html += '<div class="text-muted">• ' + escapeHtml(act.title || 'Atos sem título') + '</div>';
+          });
+          if (data.acts.length > 3) html += '<div class="text-muted">... e mais ' + (data.acts.length - 3) + ' atos</div>';
+          html += '</div>';
+        }
+      } catch(e) {}
+    }
+    if (charactersText) {
+      try {
+        const data = JSON.parse(charactersText);
+        const isArray = Array.isArray(data);
+        const charsList = [];
+        if (isArray) {
+          data.slice(0, 5).forEach(c => charsList.push(escapeHtml(c.name || 'NPC')));
+        } else {
+          if (data.protagonist) charsList.push('⚔️ ' + escapeHtml(data.protagonist.name || 'Protagonista'));
+          if (data.key_npcs && Array.isArray(data.key_npcs)) {
+            data.key_npcs.slice(0, 4).forEach(npc => charsList.push('🎭 ' + escapeHtml(npc.name || 'NPC')));
+          }
+          if (data.antagonist) charsList.push('👹 ' + escapeHtml(data.antagonist.name || 'Antagonista'));
+        }
+        if (charsList.length > 0) {
+          html += '<div class="mb-3"><strong class="text-warning">🎭 Personagens:</strong><br>' + charsList.join('<br>') + '</div>';
+          const total = isArray ? data.length : ((data.protagonist ? 1 : 0) + (data.key_npcs?.length || 0) + (data.antagonist ? 1 : 0));
+          html += '<p class="text-muted small">Total: ' + total + ' personagens</p>';
+        }
+      } catch(e) {}
+    }
+    if (gameplayText) {
+      try {
+        const data = JSON.parse(gameplayText);
+        const type = data.combat_system?.type || data.mechanics?.type || 'turn_based';
+        html += '<div class="mb-3"><strong class="text-info">🎮 Mecanicas:</strong><br>' + escapeHtml(type.replace(/_/g, ' ').toUpperCase()) + '</div>';
+        if (data.combat_system?.description) {
+          html += '<p class="text-muted small mb-2">' + escapeHtml(data.combat_system.description) + '</p>';
+        }
+        const elements = [];
+        if (data.exploration) elements.push('Exploracao');
+        if (data.progression) elements.push('Progressao');
+        if (elements.length > 0) html += '<p class="text-muted small">Elementos: ' + elements.join(', ') + '</p>';
+      } catch(e) {}
+    }
+    html += '</div>';
+  }
   contentDiv.innerHTML = html;
   previewDiv.classList.remove('d-none');
+
+  // Atualiza preview do Editor com os dados reais
+  renderGamePrototype();
   showNotification('JSONs processados com sucesso!', 'success');
 }
 
-// Salvar projeto
+// Salvar projeto - agora persiste os dados reais
 function saveProject() {
   const title = document.getElementById('gameTitle').value.trim() || 'Novo Jogo';
   const genre = document.getElementById('gameGenre').value || 'RPG';
@@ -156,16 +325,56 @@ function saveProject() {
   const characterPrompt = document.getElementById('importedCharacters').value;
   const gameplayPrompt = document.getElementById('importedGameplay').value;
 
+  // Parseia os JSONs para validar e extrair dados estruturados
+  let narrativeData = {}, charactersData = {}, mecanicasData = {};
+  try { narrativeData = JSON.parse(narrativePrompt); } catch(e) { console.error('Erro narrative:', e.message); }
+  try { charactersData = JSON.parse(characterPrompt); } catch(e) { console.error('Erro characters:', e.message); }
+  try { mecanicasData = JSON.parse(gameplayPrompt); } catch(e) { console.error('Erro mecanicas:', e.message); }
+
+  console.log('Dados parseados - Narrativa:', JSON.stringify(narrativeData, null, 2).substring(0, 500));
+  console.log('Dados parseados - Personagens:', JSON.stringify(charactersData, null, 2).substring(0, 500));
+  console.log('Dados parseados - Mecanicas:', JSON.stringify(mecanicasData, null, 2).substring(0, 500));
+
   const project = {
-    metadata: { name: title + '-' + Date.now(), createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), reference: currentReference },
-    game: { title: title, description: description, genre: genre, reference: currentReference },
-    prompts: { narrative: narrativePrompt, characters: characterPrompt, gameplay: gameplayPrompt },
+    metadata: {
+      name: title + '-' + Date.now(),
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      reference: currentReference
+    },
+    game: {
+      title: title,
+      description: description,
+      genre: genre,
+      reference: currentReference
+    },
+    prompts: {
+      narrative: narrativePrompt,
+      characters: characterPrompt,
+      gameplay: gameplayPrompt
+    },
+    narrative_data: narrativeData,
+    characters_data: charactersData,
+    mecanicas_data: mecanicasData,
     gameplay_suggestions: document.getElementById('gameplaySuggestions')?.value || ''
   };
 
+  currentProject = project;
   localStorage.setItem('gzls-project-latest', JSON.stringify(project));
   localStorage.setItem('gzls-project-' + Date.now(), JSON.stringify(project));
-  document.getElementById('gameConcept').innerHTML = '<div class="snes-card"><h5 class="mb-3 text-success">✓ Projeto Salvo!</h5><p class="text-muted">Referencia: <strong>' + (currentReference || 'Nenhuma') + '</strong></p><div class="row mt-3"><div class="col-4 text-center"><div style="font-size: 1.5rem;">📖</div><small>Narrativa</small></div><div class="col-4 text-center"><div style="font-size: 1.5rem;">🎭</div><small>Personagens</small></div><div class="col-4 text-center"><div style="font-size: 1.5rem;">🎮</div><small>Mecanicas</small></div></div></div>';
+
+  // Atualiza a visualizacao com dados estruturados
+  const gameConcept = document.getElementById('gameConcept');
+  if (gameConcept) {
+    gameConcept.innerHTML = '<div class="snes-card mb-3"><h5 class="mb-3 text-success">✓ Projeto Salvo!</h5><p class="text-muted">Referencia: <strong>' + (currentReference || 'Nenhuma') + '</strong></p>';
+    gameConcept.innerHTML += '<div class="row mt-3">';
+    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">📖</div><small>Narrativa</small><br><small class="text-muted">' + escapeHtml(narrativeData?.title || title) + '</small></div>';
+    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">🎭</div><small>Personagens</small><br><small class="text-muted">' + (charactersData?.protagonist?.name || '3-5 personagens') + '</small></div>';
+    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">🎮</div><small>Mecanicas</small><br><small class="text-muted">' + (mecanicasData?.combat_system?.type || 'Combate SNES') + '</small></div>';
+    gameConcept.innerHTML += '</div></div>';
+  }
+  // Atualiza o preview do Construtor com os dados reais
+  renderGamePrototype();
   showNotification('Projeto salvo com sucesso!', 'success');
 }
 
@@ -175,17 +384,21 @@ function loadLatestProject() {
   if (data) {
     try {
       const project = JSON.parse(data);
+      currentProject = project;
       document.getElementById('gameTitle').value = project.game.title;
       document.getElementById('gameDescription').value = project.game.description;
       document.getElementById('gameGenre').value = project.game.genre;
       currentReference = project.game.reference || null;
-      document.getElementById('importedNarrative').value = project.prompts.narrative;
-      document.getElementById('importedCharacters').value = project.prompts.characters;
-      document.getElementById('importedGameplay').value = project.prompts.gameplay;
+      document.getElementById('importedNarrative').value = project.prompts?.narrative || JSON.stringify(project.narrative_data || {}, null, 2);
+      document.getElementById('importedCharacters').value = project.prompts?.characters || JSON.stringify(project.characters_data || {}, null, 2);
+      document.getElementById('importedGameplay').value = project.prompts?.gameplay || JSON.stringify(project.mecanicas_data || {}, null, 2);
       document.getElementById('gameplaySuggestions').value = project.gameplay_suggestions || '';
       document.getElementById('builderPreview').classList.remove('d-none');
+      // Atualiza o preview com os dados reais
+      renderGamePrototype();
       showNotification('Projeto carregado: ' + project.game.title, 'success');
     } catch(e) {
+      console.error('Erro ao carregar projeto:', e.message);
       showNotification('Erro ao carregar projeto', 'error');
     }
   } else {
@@ -216,7 +429,111 @@ function showTab(tabName, clickedBtn) {
     } else if (savedData && lockedSection) {
       lockedSection.classList.add('d-none');
       if (unlockedSection) unlockedSection.classList.remove('d-none');
+      // Carrega os personagens do projeto
+      if (currentProject) {
+        renderGamePrototype();
+      }
     }
+  }
+}
+
+// Renderiza o prototipo do jogo completo
+function renderGamePrototype() {
+  const narrativa = currentProject?.narrative_data || {};
+  const personagens = currentProject?.characters_data || {};
+  const mecanicas = currentProject?.mecanicas_data || {};
+
+  console.log('renderGamePrototype - narrativa:', JSON.stringify(narrativa, null, 2).substring(0, 300));
+  console.log('renderGamePrototype - personagens:', JSON.stringify(personagens, null, 2).substring(0, 300));
+  console.log('renderGamePrototype - mecanicas:', JSON.stringify(mecanicas, null, 2).substring(0, 300));
+
+  let previewHTML = '<div class="row g-4">';
+
+  // Prototipo da Narrativa
+  const narrativaTitle = narrativa.title || currentProject?.game?.title || 'Título Não Definido';
+  const narrativaLogline = narrativa.logline || currentProject?.game?.description || 'Descrição não disponível';
+  previewHTML += '<div class="col-12"><div class="snes-card"><h5 class="mb-3 text-success">📖 Prototipo: ' + escapeHtml(narrativaTitle) + '</h5>';
+  previewHTML += '<p class="text-muted small"><strong>Logline:</strong> ' + escapeHtml(narrativaLogline) + '</p>';
+  if (narrativa.acts && Array.isArray(narrativa.acts)) {
+    previewHTML += '<div class="mt-2"><strong>Atos:</strong><br>';
+    narrativa.acts.forEach(act => {
+      previewHTML += '<div style="margin-left:1rem; color:#00ff00;">🏰 ' + escapeHtml(act.title || 'Atos sem título') + ': ' + escapeHtml(act.description || 'Sem descrição') + '</div>';
+    });
+    previewHTML += '</div>';
+  }
+  previewHTML += '</div></div>';
+
+  // Prototipo de Personagens
+  previewHTML += '<div class="col-12"><div class="snes-card"><h5 class="mb-3 text-success">🎭 Prototipo de Personagens</h5>';
+
+  // Detecta formato de personagens (array simples ou estrutura complexa)
+  let chars = [];
+  if (Array.isArray(personagens) && personagens.length > 0) {
+    // Array simples de personagens
+    chars = personagens;
+  } else {
+    // Formato estruturado
+    if (personagens.protagonist) {
+      chars.push({ ...personagens.protagonist, role: 'protagonist' });
+    }
+    if (personagens.key_npcs && Array.isArray(personagens.key_npcs)) {
+      personagens.key_npcs.forEach(npc => chars.push({ ...npc, role: 'npc' }));
+    }
+    if (personagens.antagonist) {
+      chars.push({ ...personagens.antagonist, role: 'antagonist' });
+    }
+    if (personagens.characters && Array.isArray(personagens.characters)) {
+      personagens.characters.forEach(char => chars.push({ ...char, role: char.role || 'npc' }));
+    }
+  }
+
+  console.log('renderGamePrototype - chars detectados:', chars.length, chars.map(c => c.name || 'sem nome'));
+
+  let charsHTML = '';
+  let characterCount = 0;
+
+  // Renderiza cada personagem
+  chars.forEach(char => {
+    characterCount++;
+    const role = (char.role || '').toLowerCase();
+    const isProtagonist = role === 'protagonist';
+    const isAntagonist = role === 'antagonist';
+    const bgColor = isAntagonist ? '#ff0000' : isProtagonist ? '#ff6600' : '#00aaff';
+    const label = isProtagonist ? 'Protagonista' : isAntagonist ? 'Antagonista' : 'NPC';
+    const labelClass = isProtagonist ? 'text-success' : isAntagonist ? 'text-warning' : 'text-info';
+
+    charsHTML += '<div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;"><div style="width:30px;height:30px;background:' + bgColor + ';border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem;">' + label.substring(0, 1).toUpperCase() + '</div>';
+    charsHTML += '<span style="color:' + labelClass.replace('text-', '#') + '">' + escapeHtml(char.name || label) + '</span></div>';
+  });
+
+  if (characterCount === 0) {
+    charsHTML = '<div class="text-muted">⚠ Nenhum personagem definido ainda. Adicione personagens no Construtor.</div>';
+  }
+
+  previewHTML += charsHTML;
+  previewHTML += '</div></div>';
+
+  // Prototipo de Mecanicas
+  const combatType = mecanicas.combat_system?.type || 'turn_based';
+  const combatDesc = mecanicas.combat_system?.description || 'Sistema de combate';
+  const displayType = combatType.replace(/_/g, ' ').toUpperCase();
+  previewHTML += '<div class="col-12"><div class="snes-card"><h5 class="mb-3 text-success">🎮 Prototipo de Mecanicas</h5>';
+  previewHTML += '<div style="display:flex; gap:2rem; flex-wrap:wrap;"><div style="text-align:center;"><div style="font-size:2rem;">⚔️</div><strong class="text-success">' + escapeHtml(displayType) + '</strong><br><small class="text-muted">' + escapeHtml(combatDesc) + '</small></div>';
+  if (mecanicas.exploration) {
+    previewHTML += '<div style="text-align:center;"><div style="font-size:2rem;">🗺️</div><strong class="text-info">Exploracao</strong><br><small class="text-muted">' + escapeHtml(mecanicas.exploration.mechanic || 'Overworld') + '</small></div>';
+  }
+  if (mecanicas.progression) {
+    previewHTML += '<div style="text-align:center;"><div style="font-size:2rem;">📈</div><strong class="text-warning">Progressao</strong><br><small class="text-muted">Level Up</small></div>';
+  }
+  previewHTML += '</div></div></div>';
+
+  previewHTML += '</div>';
+  // No Editor, usa o preview específico
+  const gamePrototypePreview = document.getElementById('gamePrototypePreview');
+  if (gamePrototypePreview) {
+    gamePrototypePreview.innerHTML = previewHTML;
+  } else {
+    document.getElementById('gameplayPreview').innerHTML = previewHTML;
   }
 }
 
@@ -226,8 +543,17 @@ function addCharacter() {
   const count = list.children.length;
   const card = document.createElement('div');
   card.className = 'snes-card mb-2';
-  card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1" value="Personagem ' + (count + 1) + '"><input type="color" value="#ff0000" class="form-control"><button class="snes-btn btn-sm">Salvar</button></div>';
+  card.id = 'edit-char-' + count;
+  card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1 character-name" value="Personagem ' + (count + 1) + '"><input type="color" value="#ff0000" class="character-color"><select class="snes-input character-role" style="width:auto;"><option value="protagonist">Protagonista</option><option value="npc">NPC</option><option value="antagonist">Antagonista</option></select><button class="snes-btn btn-sm character-save" onclick="saveSingleCharacter(this)">Salvar</button></div>';
   list.appendChild(card);
+}
+
+function saveSingleCharacter(btn) {
+  const card = btn.closest('.snes-card');
+  const name = card.querySelector('.character-name').value || 'Personagem';
+  const role = card.querySelector('.character-role').value || 'npc';
+  const color = card.querySelector('.character-color').value || '#ff0000';
+  showNotification('Salvo: ' + name + ' (' + role + ')', 'success');
 }
 
 function openCharacterEditor() {
@@ -240,71 +566,191 @@ function openCharacterEditor() {
 
   const response = document.getElementById('aiResponseText')?.value.trim();
   if (!response) {
-    showNotification('Cole a resposta da IA primeiro', 'error');
+    // Carrega personagens do projeto salvo
+    loadCharactersFromProject();
     return;
   }
 
   let characters = [];
   try {
     const data = JSON.parse(response);
-    if (data.protagonist) characters.push({role: 'protagonist', name: data.protagonist.name || 'Protagonista', motivation: data.protagonist.motivation || data.protagonist.personality || '', color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || '#ff0000'});
-    if (data.key_npcs) characters.push(...data.key_npcs.map(c => ({role: 'npc', name: c.name, motivation: c.relationship, color: '#00aaff'})));
+    console.log('openCharacterEditor - JSON parseado:', JSON.stringify(data, null, 2).substring(0, 500));
+
+    // Detecta se é um array direto de personagens
+    if (Array.isArray(data)) {
+      characters = data.map(c => ({
+        role: c.role || 'npc',
+        name: c.name || 'NPC',
+        motivation: c.motivation || c.relationship || '',
+        color: c.color || '#00aaff'
+      }));
+    } else if (data.characters && Array.isArray(data.characters)) {
+      characters = data.characters.map(c => ({
+        role: c.role || 'npc',
+        name: c.name || 'NPC',
+        motivation: c.motivation || c.relationship || '',
+        color: c.color || '#00aaff'
+      }));
+    } else {
+      if (data.protagonist) {
+        characters.push({
+          role: 'protagonist',
+          name: data.protagonist.name || 'Protagonista',
+          motivation: data.protagonist.motivation || data.protagonist.personality || '',
+          color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+        });
+      }
+      if (data.key_npcs && Array.isArray(data.key_npcs)) {
+        characters.push(...data.key_npcs.map(c => ({
+          role: 'npc',
+          name: c.name || 'NPC',
+          motivation: c.relationship || c.motivation || '',
+          color: c.color || '#00aaff'
+        })));
+      }
+      if (data.antagonist) {
+        characters.push({
+          role: 'antagonist',
+          name: data.antagonist.name || 'Antagonista',
+          motivation: '',
+          color: data.antagonist.color || '#ff0000'
+        });
+      }
+    }
+
+    if (characters.length === 0) {
+      showNotification('Nenhum personagem encontrado no JSON', 'warning');
+      return;
+    }
+
+    console.log('Personagens detectados:', characters.length);
+    renderCharacterEditor(characters);
+    showNotification('✓ Processados ' + characters.length + ' personagens', 'success');
+
   } catch(e) {
-    showNotification('Formato JSON invalido', 'error');
+    console.error('Erro no processamento:', e.message);
+    showNotification('Formato JSON invalido: ' + e.message, 'error');
+  }
+}
+
+// Carrega personagens do projeto salvo
+function loadCharactersFromProject() {
+  if (!currentProject) {
+    showNotification('Nenhum projeto carregado', 'warning');
     return;
   }
 
-  let editorHTML = '<div style="display: flex; flex-wrap: wrap; gap: 15px;">';
+  console.log('loadCharactersFromProject - characters_data:', JSON.stringify(currentProject.characters_data, null, 2).substring(0, 500));
+
+  const chars = [];
+  const personagens = currentProject.characters_data || {};
+
+  // Detecta se é um array direto de personagens
+  if (Array.isArray(personagens)) {
+    personagens.forEach(char => {
+      chars.push({
+        name: char.name || 'NPC',
+        role: char.role || 'npc',
+        motivation: char.motivation || '',
+        color: char.color || '#00aaff'
+      });
+    });
+  } else {
+    if (personagens.protagonist) {
+      chars.push({
+        name: personagens.protagonist.name || 'Protagonista',
+        role: 'protagonist',
+        motivation: personagens.protagonist.motivation || personagens.protagonist.personality || '',
+        color: personagens.protagonist.appearance?.primary || personagens.protagonist.appearance?.colors?.[0] || personagens.protagonist.color || '#ff0000'
+      });
+    }
+    if (personagens.key_npcs && Array.isArray(personagens.key_npcs)) {
+      personagens.key_npcs.forEach(npc => {
+        chars.push({
+          name: npc.name || 'NPC',
+          role: 'npc',
+          motivation: npc.relationship || npc.motivation || '',
+          color: npc.color || '#00aaff'
+        });
+      });
+    }
+    if (personagens.antagonist) {
+      chars.push({
+        name: personagens.antagonist.name || 'Antagonista',
+        role: 'antagonist',
+        motivation: '',
+        color: personagens.antagonist.color || '#ff0000'
+      });
+    }
+  }
+
+  console.log('loadCharactersFromProject - chars renderizados:', chars.length);
+  renderCharacterEditor(chars);
+}
+
+// Renderiza o editor de personagens
+function renderCharacterEditor(characters) {
+  let editorHTML = '<div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">';
   characters.forEach((char, idx) => {
     const id = 'char-' + idx;
     editorHTML += '<div class="snes-card" style="width: 280px;">' +
-      '<h6 style="margin:0 0 0.5rem 0; color:var(--snes-red);">' + char.name + '</h6>' +
-      '<input type="text" id="' + id + '-name" class="snes-input mb-2" value="' + char.name + '" placeholder="Nome">' +
+      '<h6 style="margin:0 0 0.5rem 0; color:var(--snes-red);">' + escapeHtml(char.name) + '</h6>' +
+      '<input type="text" id="' + id + '-name" class="snes-input mb-2" value="' + escapeHtml(char.name) + '" placeholder="Nome">' +
       '<select id="' + id + '-role" class="snes-input mb-2">' +
         '<option value="protagonist" ' + (char.role === 'protagonist' ? 'selected' : '') + '>Protagonista</option>' +
         '<option value="party" ' + (char.role === 'party' ? 'selected' : '') + '>Participante</option>' +
         '<option value="antagonist" ' + (char.role === 'antagonist' ? 'selected' : '') + '>Antagonista</option>' +
         '<option value="npc" ' + (char.role === 'npc' || !char.role ? 'selected' : '') + '>NPC</option>' +
       '</select>' +
-      '<input type="text" id="' + id + '-motivation" class="snes-input mb-2" value="' + char.motivation + '" placeholder="Motivacao">' +
-      '<label style="font-size:0.8rem; color:#888;">Cor:</label><input type="color" id="' + id + '-color" value="' + char.color + '" style="width:100%;"></div>';
+      '<input type="text" id="' + id + '-motivation" class="snes-input mb-2" value="' + escapeHtml(char.motivation) + '" placeholder="Motivacao">' +
+      '<label style="font-size:0.8rem; color:#888;">Cor:</label><input type="color" id="' + id + '-color" value="' + escapeHtml(char.color) + '" style="width:100%;"></div>';
   });
   editorHTML += '</div>';
 
-  document.getElementById('characterEditorArea').innerHTML = editorHTML + '<div class="mt-3"><button class="snes-btn btn" onclick="generateCharacterPreview()">Gerar Preview</button> <button class="snes-btn btn" onclick="saveEditedCharacters()">Salvar</button></div>';
+  document.getElementById('characterEditorArea').innerHTML = editorHTML + '<div class="mt-3 text-center"><button class="snes-btn btn" onclick="generateCharacterPreview()">Gerar Preview SNES</button> <button class="snes-btn btn" onclick="saveEditedCharacters()">Salvar</button></div>';
 }
 
 function generateCharacterPreview() {
-  showNotification('Preview em desenvolvimento...', 'info');
+  const characters = [];
+  document.querySelectorAll('.snes-card:has(.character-name)').forEach(card => {
+    const name = card.querySelector('.character-name').value || 'NPC';
+    const role = card.querySelector('.character-role').value || 'npc';
+    const color = card.querySelector('.character-color').value || '#ff0000';
+    characters.push({ name, role, color });
+  });
+
+  if (characters.length === 0) {
+    showNotification('Adicione personagens primeiro', 'warning');
+    return;
+  }
+
+  // Gera preview SNES estilo sprite
+  let preview = '<div class="snes-card"><h5 class="mb-3 text-success">🎮 Preview SNES Style</h5><div style="display:flex; gap:15px; flex-wrap:wrap; justify-content:center;">';
+  characters.forEach(char => {
+    preview += '<div style="text-align:center;"><div style="width:80px;height:80px;background:' + char.color + ';border:2px solid #fff;border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem; box-shadow:0 0 10px rgba(255,255,255,0.5);">' + char.name.substring(0, 2) + '</div><div style="color:#888;font-size:0.8rem;margin-top:0.5rem;">' + char.name + '</div></div>';
+  });
+  preview += '</div></div>';
+
+  document.getElementById('gameplayPreview').innerHTML = preview;
+  showNotification('Preview generado!', 'success');
+}
+
+function generateGamePreview() {
+  // Gera preview completo do jogo com personagens, narrativa e mecanicas
+  renderGamePrototype();
+  showNotification('Preview do jogo atualizado!', 'success');
 }
 
 function saveEditedCharacters() {
   const characters = [];
-  document.querySelectorAll('.snes-card').forEach(card => {
-    const name = card.querySelector('input[type="text"]').value;
-    const role = card.querySelector('select').value;
+  document.querySelectorAll('.snes-card:has(.character-name)').forEach(card => {
+    const name = card.querySelector('.character-name').value;
+    const role = card.querySelector('.character-role').value;
     const motivation = card.querySelector('#' + card.id + '-motivation')?.value || '';
-    const color = card.querySelector('input[type="color"]').value;
-    characters.push({ name, role, motivation, color });
-  });
-  const blob = new Blob([JSON.stringify(characters, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'characters.json';
-  a.click();
-  URL.revokeObjectURL(url);
-  showNotification('Personagens exportados!', 'success');
-}
-
-function exportCharacters() {
-  const characters = [];
-  document.querySelectorAll('.snes-card').forEach(card => {
-    const name = card.querySelector('input[type="text"]').value;
-    const role = card.querySelector('select')?.value || 'NPC';
-    const motivation = '';
-    const color = card.querySelector('input[type="color"]')?.value || '#ff0000';
-    characters.push({ name, role, motivation, color });
+    const color = card.querySelector('.character-color').value;
+    if (name) {
+      characters.push({ name, role, motivation, color });
+    }
   });
   if (characters.length === 0) {
     showNotification('Nenhum personagem para exportar', 'warning');
@@ -317,7 +763,34 @@ function exportCharacters() {
   a.download = 'characters.json';
   a.click();
   URL.revokeObjectURL(url);
-  showNotification('Personagens exportados!', 'success');
+  showNotification('Personagens exportados! (' + characters.length + ' personagens)', 'success');
+}
+
+function exportCharacters() {
+  const characters = [];
+  document.querySelectorAll('.snes-card').forEach(card => {
+    const nameInput = card.querySelector('.character-name') || card.querySelector('input[type="text"]');
+    const roleSelect = card.querySelector('.character-role') || card.querySelector('select');
+    if (nameInput && nameInput.value) {
+      const name = nameInput.value;
+      const role = roleSelect?.value || 'NPC';
+      const motivation = '';
+      const color = card.querySelector('.character-color')?.value || '#ff0000';
+      characters.push({ name, role, motivation, color });
+    }
+  });
+  if (characters.length === 0) {
+    showNotification('Nenhum personagem para exportar', 'warning');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(characters, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'characters.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  showNotification('Personagens exportados! (' + characters.length + ' personagens)', 'success');
 }
 
 function importCharacters() {
@@ -336,7 +809,7 @@ function importCharacters() {
         characters.forEach((char) => {
           const card = document.createElement('div');
           card.className = 'snes-card mb-2';
-          card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1" value="' + (char.name || 'Personagem') + '"><input type="color" value="' + (char.color || '#ff0000') + '" class="form-control"><button class="snes-btn btn-sm">Salvar</button></div>';
+          card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1 character-name" value="' + (char.name || 'Personagem') + '"><input type="color" value="' + (char.color || '#ff0000') + '" class="character-color"><select class="snes-input character-role" style="width:auto;"><option value="protagonist" ' + (char.role === 'protagonist' ? 'selected' : '') + '>Protagonista</option><option value="npc" ' + (char.role === 'npc' ? 'selected' : '') + '>NPC</option><option value="antagonist" ' + (char.role === 'antagonist' ? 'selected' : '') + '>Antagonista</option></select><button class="snes-btn btn-sm">Salvar</button></div>';
           list.appendChild(card);
         });
         showNotification('Importados ' + characters.length + ' personagens!', 'success');
@@ -360,7 +833,7 @@ function saveGameplaySuggestions() {
   project.gameplay_suggestions = suggestions;
   localStorage.setItem('gzls-project-latest', JSON.stringify(project));
 
-  document.getElementById('gameplayPreview').innerHTML = '<div style="padding: 1rem; background: #1a1a2e; border-radius: 8px;"><pre style="color: #00ff00; margin: 0;">' + suggestions.substring(0, 200) + (suggestions.length > 200 ? '...' : '') + '</pre></div>';
+  document.getElementById('gameplayPreview').innerHTML = '<div style="padding: 1rem; background: #1a1a2e; border-radius: 8px;"><pre style="color: #00ff00; margin: 0; overflow-x: auto;">' + escapeHtml(suggestions).substring(0, 200) + (suggestions.length > 200 ? '...' : '') + '</pre></div>';
   showNotification('Sugestoes salvas!', 'success');
 }
 
@@ -371,10 +844,131 @@ function openGoogleImages(query) {
   showNotification('Abrindo Google Imagens para: ' + query, 'info');
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-  if (window.process) {
-    try { window.process.stdout.end(); } catch(e) {}
-    try { window.process.stderr.end(); } catch(e) {}
-    try { window.process.stdin.destroy(); } catch(e) {}
+// Processa texto JSON do editor de personagens
+function processCharacterEditorText() {
+  const response = document.getElementById('aiResponseText')?.value.trim();
+  if (!response) {
+    showNotification('Cole o JSON do personagem gerado pela IA', 'warning');
+    return;
   }
+
+  let characters = [];
+  try {
+    const data = JSON.parse(response);
+
+    // Detecta se é um array direto de personagens
+    if (Array.isArray(data)) {
+      characters = data.map(c => ({
+        role: c.role || 'npc',
+        name: c.name || 'NPC',
+        motivation: c.motivation || c.relationship || '',
+        color: c.color || '#00aaff'
+      }));
+    } else if (data.characters && Array.isArray(data.characters)) {
+      characters = data.characters.map(c => ({
+        role: c.role || 'npc',
+        name: c.name || 'NPC',
+        motivation: c.motivation || c.relationship || '',
+        color: c.color || '#00aaff'
+      }));
+    } else {
+      if (data.protagonist) {
+        characters.push({
+          role: 'protagonist',
+          name: data.protagonist.name || 'Protagonista',
+          motivation: data.protagonist.motivation || data.protagonist.personality || '',
+          color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+        });
+      }
+      if (data.key_npcs && Array.isArray(data.key_npcs)) {
+        characters.push(...data.key_npcs.map(c => ({
+          role: 'npc',
+          name: c.name || 'NPC',
+          motivation: c.relationship || c.motivation || '',
+          color: c.color || '#00aaff'
+        })));
+      }
+      if (data.antagonist) {
+        characters.push({
+          role: 'antagonist',
+          name: data.antagonist.name || 'Antagonista',
+          motivation: '',
+          color: data.antagonist.color || '#ff0000'
+        });
+      }
+    }
+
+    if (characters.length === 0) {
+      showNotification('Nenhum personagem encontrado no JSON', 'warning');
+      return;
+    }
+
+    console.log('Personagens processados:', characters);
+    renderCharacterEditor(characters);
+    showNotification('✓ Processados ' + characters.length + ' personagens', 'success');
+
+  } catch(e) {
+    console.error('Erro ao parsear JSON de personagens:', e.message);
+    showNotification('Formato JSON invalido: ' + e.message, 'error');
+  }
+}
+
+// Handler para arquivos JSON importados
+function handleFileUpload(event, targetId) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  // Verifica tipo de arquivo
+  if (!file.name.endsWith('.json')) {
+    showNotification('Arquivo precisa ser .json', 'error');
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    try {
+      let content = e.target.result;
+
+      // Remove BOM se existir (UTF-8 Byte Order Mark)
+      if (content.charCodeAt(0) === 0xFEFF) {
+        content = content.slice(1);
+      }
+
+      // Valida JSON
+      const parsed = JSON.parse(content);
+
+      // Formata bonito
+      const formatted = JSON.stringify(parsed, null, 2);
+      document.getElementById(targetId).value = formatted;
+      showNotification('Arquivo carregado: ' + file.name, 'success');
+
+    } catch(err) {
+      console.error('Erro JSON:', err.message);
+      showNotification('Arquivo invalido: ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+// Fechar console do navegador quando carregar
+if (window.process) {
+  try { window.process.stdout.end(); } catch(e) {}
+  try { window.process.stderr.end(); } catch(e) {}
+  try { window.process.stdin.destroy(); } catch(e) {}
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+  // Fechar console
+  if (window.console && window.console.close) {
+    try { window.console.close(); } catch(e) {}
+  }
+
+  // Listeners para arquivos JSON
+  const importNarrativeFile = document.getElementById('importNarrativeFile');
+  const importCharactersFile = document.getElementById('importCharactersFile');
+  const importGameplayFile = document.getElementById('importGameplayFile');
+
+  if (importNarrativeFile) importNarrativeFile.addEventListener('change', (e) => handleFileUpload(e, 'importedNarrative'));
+  if (importCharactersFile) importCharactersFile.addEventListener('change', (e) => handleFileUpload(e, 'importedCharacters'));
+  if (importGameplayFile) importGameplayFile.addEventListener('change', (e) => handleFileUpload(e, 'importedGameplay'));
 });
