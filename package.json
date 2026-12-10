@@ -4,10 +4,11 @@
   "description": "GzLs Builder - Automatic SNES Game Creator",
   "main": "main.js",
   "scripts": {
-    "dev": "electron .",
+    "dev": "node start-app.js",
     "preview": "npx serve . -l 3000",
     "build": "electron-builder",
-    "build:win": "electron-builder --win"
+    "build:win": "electron-builder --win",
+    "test": "jest"
   },
   "keywords": [
     "snes",
@@ -26,6 +27,8 @@
     "electron": "^28.3.3",
     "electron-builder": "^26.18.0",
     "eslint": "^10.16.0",
+    "jest": "^30.5.2",
+    "puppeteer": "^22.15.0",
     "serve": "^14.2.0"
   },
   "build": {

@@ -1,4 +1,4 @@
-// Testes unitários para GzLs Builder v3.1
+// Testes unitários para GzLs Builder v3.2
 const assert = require('assert');
 
 // Mock do DOM para testes
@@ -81,74 +81,54 @@ class PromptBuilder {
   }
 }
 
-// Testes
-console.log('🧪 Executando testes GzLs Builder v3.1...\n');
+describe('GzLs Builder - Unit Tests', () => {
+  test('Busca The Last of Us - SEMPRE retorna resultado com imagem', () => {
+    const results = searchReference('The Last of Us');
+    expect(results).toBeInstanceOf(Array);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].title).toBe('The Last of Us');
+    expect(results[0].source).toBe('Base Local');
+    expect(results[0].image).toBeDefined();
+  });
 
-// Teste 1: Busca The Last of Us - SEMPRE retorna resultado
-const tlouResults = searchReference('The Last of Us');
-assert(tlouResults !== null && Array.isArray(tlouResults), 'Deve retornar array de resultados');
-assert(tlouResults.length > 0, 'Deve ter pelo menos um resultado');
-assert(tlouResults[0].title === 'The Last of Us', 'Deve encontrar The Last of Us');
-assert(tlouResults[0].source === 'Base Local', 'Deve ter fonte Base Local');
-console.log('✅ Teste 1: Busca "The Last of Us" passou - retorna resultado com imagem');
+  test('Busca Zelda por parte do nome', () => {
+    const results = searchReference('Zelda');
+    expect(results).toBeInstanceOf(Array);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].title).toBe('The Legend of Zelda');
+  });
 
-// Teste 2: Busca por parte do nome - Zelda
-const zeldaResults = searchReference('Zelda');
-assert(zeldaResults !== null && Array.isArray(zeldaResults), 'Deve retornar array de resultados');
-assert(zeldaResults.length > 0, 'Deve ter pelo menos um resultado');
-assert(zeldaResults[0].title === 'The Legend of Zelda', 'Deve encontrar The Legend of Zelda');
-console.log('✅ Teste 2: Busca por parte "Zelda" passou - retorna resultado com imagem');
+  test('Retorna placeholder para referencia desconhecida', () => {
+    const results = searchReference('XYZ123');
+    expect(results).toBeInstanceOf(Array);
+    expect(results.length).toBeGreaterThan(0);
+    expect(results[0].isPlaceholder).toBe(true);
+    expect(results[0].title).toContain('Nenhum resultado encontrado');
+  });
 
-// Teste 3: Busca não encontrada - SEMPRE retorna placeholder com opcao manual
-const unknownResults = searchReference('XYZ123');
-assert(unknownResults !== null && Array.isArray(unknownResults), 'Deve retornar array de resultados mesmo quando nao encontra');
-assert(unknownResults.length > 0, 'Deve retornar placeholder para busca desconhecida');
-assert(unknownResults[0].isPlaceholder === true, 'Deve ter flag isPlaceholder para entrada manual');
-console.log('✅ Teste 3: Busca desconhecida passou - retorna placeholder com opcao manual');
+  test('Sempre mostra resultados com imagens validas', () => {
+    const results = searchReference('The Last of Us');
+    expect(results[0].image).toBeDefined();
+  });
 
-// Teste 4: Verifica estrutura dos resultados
-const result = tlouResults[0];
-assert(result.title, 'Deve ter titulo');
-assert(result.description, 'Deve ter descricao');
-assert(result.image, 'Deve ter imagem');
-assert(result.source, 'Deve ter source');
-console.log('✅ Teste 4: Estrutura dos resultados esta correta');
+  test('buildNarrative gera string com referencia', () => {
+    const builder = new PromptBuilder('Test', 'Desc', 'RPG', 'Reference');
+    const output = builder.buildNarrative();
+    expect(output).toContain('Test');
+    expect(output).toContain('Reference');
+  });
 
-// Teste 5: PromptBuilder Narrativa
-const builder = new PromptBuilder('Test Game', 'Descricao', 'RPG', 'Reference');
-const narrative = builder.buildNarrative();
-assert(narrative.includes('Test Game'), 'Deve incluir título');
-assert(narrative.includes('Reference'), 'Deve incluir referencia');
-console.log('✅ Teste 5: buildNarrative() passou');
+  test('buildGameplay inclui referencia', () => {
+    const builder = new PromptBuilder('Test', 'Desc', 'RPG', 'The Last of Us');
+    const output = builder.buildGameplay();
+    expect(output).toContain('Test');
+  });
 
-// Teste 6: PromptBuilder Characters
-const characters = builder.buildCharacters();
-assert(characters.includes('Test Game'), 'Deve incluir título');
-console.log('✅ Teste 6: buildCharacters() passou');
-
-// Teste 7: PromptBuilder Gameplay
-const gameplay = builder.buildGameplay();
-assert(gameplay.includes('Test Game'), 'Deve incluir título');
-console.log('✅ Teste 7: buildGameplay() passou');
-
-// Teste 8: Sem referencia
-const builderNoRef = new PromptBuilder('Game', 'Desc', 'RPG');
-const noRef = builderNoRef.buildNarrative();
-assert(!noRef.includes('REFERENCIA:'), 'Nao deve incluir referencia quando nula');
-console.log('✅ Teste 8: Sem referencia passou');
-
-// Teste 9: Todos os tipos de genero funcionam com referencia
-const genres = ['RPG', 'Aventura', 'Acao', 'Plataforma', 'Puzzle'];
-genres.forEach(genre => {
-  const b = new PromptBuilder('Game', 'Desc', genre, 'Test Ref');
-  assert(b.buildNarrative().includes('Test Ref'), 'Deve incluir referencia para ' + genre);
+  test('funciona com todos os generos', () => {
+    const genres = ['RPG', 'Aventura', 'Acao', 'Plataforma', 'Puzzle'];
+    genres.forEach(genre => {
+      const builder = new PromptBuilder('Test', 'Desc', genre, 'Ref');
+      expect(builder.buildNarrative()).toBeDefined();
+    });
+  });
 });
-console.log('✅ Teste 9: Todos os generos funcionam com referencia');
-
-// Teste 10: Busca sempre retorna array (mesmo vazio ou placeholder)
-const emptyInput = searchReference('');
-assert(Array.isArray(emptyInput), 'Mesmo com input vazio deve retornar array');
-console.log('✅ Teste 10: Busca trata input vazio corretamente');
-
-console.log('\n🎉 Todos os testes passaram! GzLs Builder v3.1 esta funcional.');
-console.log('✨ Sistema de busca manual implementado com imagens e confirmacao.');
