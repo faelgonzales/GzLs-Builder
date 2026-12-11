@@ -1,14 +1,24 @@
 # Skills do GzLs Builder
 
-## Fonte de verdade
+## Fonte oficial
 
-- Para Claude Code, incluindo sessões iniciadas pela pasta do projeto no Claude Desktop/Code, a fonte de verdade é `.claude/skills/`.
-- A pasta `.claude/skills/` contém as cinco Skills especializadas e suas referências.
-- A pasta `skills/` preserva as definições portáteis/originais criadas antes da integração nativa com Claude Code. Ela não é o local de descoberta automática do Claude Code.
-- Ao alterar uma Skill, atualize a versão canônica em `.claude/skills/` e revise se a definição portátil desta pasta também precisa ser sincronizada. Não deixe divergências sem registrar.
+A única fonte oficial das Skills para Claude Code é `.claude/skills/`.
 
-## Instalação
+As cinco Skills mantidas nessa pasta são:
+- `.claude/skills/gzls-snes-development/`
+- `.claude/skills/gzls-asset-pipeline/`
+- `.claude/skills/gzls-game-design/`
+- `.claude/skills/gzls-rom-validation/`
+- `.claude/skills/gzls-project-architecture/`
 
-Para usar no Claude Code, clone/atualize o repositório e inicie uma sessão com o diretório de trabalho na raiz do projeto. As Skills de projeto são descobertas a partir de `.claude/skills/`; não é necessário instalar cada uma globalmente.
+As cópias antigas que ficavam em `skills/gzls-*/` foram removidas para evitar divergência. Esta pasta `skills/` permanece apenas como ponto de documentação/compatibilidade; não instale Skills a partir dela.
 
-Consulte `CLAUDE.md` e `docs/SKILLS/PROCESSO_DE_APRENDIZADO.md`.
+## Instalação e atualização local
+
+1. Abra o diretório raiz do clone `GzLs-Builder`.
+2. Verifique e preserve alterações locais antes de sincronizar.
+3. Atualize a branch `master` com `git pull --ff-only origin master`.
+4. Confirme que os cinco arquivos `.claude/skills/*/SKILL.md` existem.
+5. Abra uma nova sessão do Claude Code com o diretório de trabalho na raiz do projeto.
+
+Consulte `docs/SKILLS/INSTALACAO_E_SINCRONIZACAO.md` para o procedimento completo e o prompt de operação.
