@@ -1,6 +1,6 @@
 # RFC-001 — Endurecimento de segurança do Electron
 
-- Status: **Proposta para revisão**
+- Status: **Aprovada**
 - Data: 2026-12-09
 - Branch: `rfc/electron-security-hardening`
 - Escopo: processo principal, renderer, preload e IPC da aplicação desktop.
@@ -156,6 +156,6 @@ A migração deve ocorrer em commits pequenos. Se houver regressão, reverter o 
 
 ## 12. Aprovação
 
-- Decisão: **pendente de aprovação**.
-- Implementação: **não iniciada**.
+- Decisão: **aprovada pelo mantenedor em 2026-12-11**.
+- Implementação: **não iniciada; deve seguir o escopo e os critérios desta RFC**.
 - Responsável pela aprovação: mantenedor do projeto.
