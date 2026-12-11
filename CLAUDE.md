@@ -1,6 +1,6 @@
 # Instruções do Claude — GzLs Builder
 
-Este arquivo contém as regras globais e o roteamento das Skills do projeto. As instruções especializadas ficam em `.claude/skills/` e devem ser carregadas conforme a tarefa.
+Este arquivo contém as regras globais e o roteamento das Skills do projeto. A fonte de verdade para o Claude Code fica em `.claude/skills/`; a pasta preexistente `skills/` é mantida como material portátil/original e deve ser reconciliada quando houver mudanças nas Skills.
 
 ## Missão do projeto
 
