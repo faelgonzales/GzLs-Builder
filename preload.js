@@ -4,7 +4,7 @@
 // Este preload expõe uma API mínima e validada para o renderer.
 // Não expõe ipcRenderer, require, process ou acesso irrestrito ao filesystem.
 
-const { contextBridge, ipcRenderer, shell } = require('electron');
+const { contextBridge, shell } = require('electron');
 
 // URL host whitelist para navegacao segura
 const ALLOWED_EXTERNAL_HOSTS = [
@@ -13,6 +13,7 @@ const ALLOWED_EXTERNAL_HOSTS = [
 ];
 
 // API segura exposta ao renderer
+// RFC-001: Nenhuma API IPC necessária atualmente - uso apenas localStorage
 const electronAPI = {
   // Abre URL externa com validacao de host e protocolo
   // RFC-001: Controle de navegacao externa
@@ -40,36 +41,8 @@ const electronAPI = {
     } catch (error) {
       return { success: false, error: error.message };
     }
-  },
-
-  // Nenhuma outra API privilegiada atualmente necessária
-  // O fluxo ativo de GzLs Builder usa apenas:
-  // - DOM API (localStorage, fetch, file inputs)
-  // - Não requer acesso ao filesystem, shell ou processos diretamente
-  //
-  // Se necessário futuramente, expor funções específicas aqui:
-  // - saveProject: IPC para salvar em arquivo (validado no main)
-  // - loadProject: IPC para carregar de arquivo (validado no main)
-  // - exportProject: IPC para exportar (validado no main)
-  //
-  // Exemplo de como adicionar uma API segura no futuro:
-  // saveProject: (data) => ipcRenderer.invoke('save-project', data)
-  //   + validação no main.js
+  }
 };
 
 // Expor apenas a API necessária ao contexto global do renderer
 contextBridge.exposeInMainWorld('electronAPI', electronAPI);
-
-// API de utilidade para futuro - canal IPC restrito
-const ipcApi = {
-  // Invoca IPC apenas para canais explicitamente permitidos
-  invoke: async (channel, ...args) => {
-    const validChannels = []; // Lista vazia = nenhum canal IPC exposto atualmente
-    if (validChannels.includes(channel)) {
-      return ipcRenderer.invoke(channel, ...args);
-    }
-    throw new Error(`Canal IPC nao autorizado: ${channel}`);
-  }
-};
-
-contextBridge.exposeInMainWorld('__ipcInvoke', ipcApi.invoke);

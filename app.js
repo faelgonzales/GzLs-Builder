@@ -4,7 +4,7 @@
 let currentReference = null;
 let currentProject = null;
 
-// Notificacoes
+// Notificacoes - RFC-001: innerHTML seguro usando DOM APIs
 function showNotification(message, type = 'info') {
   const Toast = document.createElement('div');
   Toast.className = 'alert alert-' + type + ' alert-dismissible fade show position-fixed';
@@ -13,7 +13,25 @@ function showNotification(message, type = 'info') {
   Toast.style.zIndex = '9999';
   Toast.style.maxWidth = '400px';
   Toast.style.animation = 'fadeInDown 0.3s';
-  Toast.innerHTML = '<div><span>' + (type === 'error' ? 'WARN; ' : 'OK; ') + message + '</span><button onclick="this.parentElement.parentElement.remove()" style="background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;">X</button></div>';
+
+  // Construir conteudo usando DOM APIs seguro
+  const wrapperDiv = document.createElement('div');
+
+  const prefixSpan = document.createElement('span');
+  prefixSpan.textContent = (type === 'error' ? 'WARN; ' : 'OK; ');
+  wrapperDiv.appendChild(prefixSpan);
+
+  const messageSpan = document.createElement('span');
+  messageSpan.textContent = ' ' + message;
+  wrapperDiv.appendChild(messageSpan);
+
+  const closeButton = document.createElement('button');
+  closeButton.textContent = 'X';
+  closeButton.style.cssText = 'background:none;border:none;color:white;cursor:pointer;font-size:1.2rem;';
+  closeButton.onclick = function() { Toast.remove(); };
+  wrapperDiv.appendChild(closeButton);
+
+  Toast.appendChild(wrapperDiv);
   document.body.appendChild(Toast);
   setTimeout(function() { Toast.remove(); }, 5000);
 }
@@ -357,15 +375,73 @@ function saveProject() {
   localStorage.setItem('gzls-project-latest', JSON.stringify(project));
   localStorage.setItem('gzls-project-' + Date.now(), JSON.stringify(project));
 
-  // Atualiza a visualizacao com dados estruturados
+  // Atualiza a visualizacao com dados estruturados (RFC-001: innerHTML seguro)
   const gameConcept = document.getElementById('gameConcept');
   if (gameConcept) {
-    gameConcept.innerHTML = '<div class="snes-card mb-3"><h5 class="mb-3 text-success">✓ Projeto Salvo!</h5><p class="text-muted">Referencia: <strong>' + (currentReference || 'Nenhuma') + '</strong></p>';
-    gameConcept.innerHTML += '<div class="row mt-3">';
-    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">📖</div><small>Narrativa</small><br><small class="text-muted">' + escapeHtml(narrativeData?.title || title) + '</small></div>';
-    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">🎭</div><small>Personagens</small><br><small class="text-muted">' + (charactersData?.protagonist?.name || '3-5 personagens') + '</small></div>';
-    gameConcept.innerHTML += '<div class="col-4 text-center"><div style="font-size:1.5rem;">🎮</div><small>Mecanicas</small><br><small class="text-muted">' + (mecanicasData?.combat_system?.type || 'Combate SNES') + '</small></div>';
-    gameConcept.innerHTML += '</div></div>';
+    // Limpar conteudo anterior
+    gameConcept.innerHTML = '';
+
+    // Construir usando DOM APIs
+    const cardDiv = document.createElement('div');
+    cardDiv.className = 'snes-card mb-3';
+
+    const titleH5 = document.createElement('h5');
+    titleH5.className = 'mb-3 text-success';
+    titleH5.textContent = '✓ Projeto Salvo!';
+    cardDiv.appendChild(titleH5);
+
+    const refP = document.createElement('p');
+    refP.className = 'text-muted';
+    refP.innerHTML = 'Referencia: <strong>' + escapeHtml(currentReference || 'Nenhuma') + '</strong>';
+    cardDiv.appendChild(refP);
+
+    const rowDiv = document.createElement('div');
+    rowDiv.className = 'row mt-3';
+
+    const colNarrativa = document.createElement('div');
+    colNarrativa.className = 'col-4 text-center';
+    const icon1 = document.createElement('div');
+    icon1.style.cssText = 'font-size:1.5rem;';
+    icon1.textContent = '📖';
+    const small1 = document.createElement('small');
+    small1.textContent = 'Narrativa | ' + escapeHtml(narrativeData?.title || title);
+    const muted1 = document.createElement('small');
+    muted1.className = 'text-muted';
+    muted1.appendChild(small1);
+    colNarrativa.appendChild(icon1);
+    colNarrativa.appendChild(muted1);
+    rowDiv.appendChild(colNarrativa);
+
+    const colPersonagens = document.createElement('div');
+    colPersonagens.className = 'col-4 text-center';
+    const icon2 = document.createElement('div');
+    icon2.style.cssText = 'font-size:1.5rem;';
+    icon2.textContent = '🎭';
+    const small2 = document.createElement('small');
+    small2.textContent = 'Personagens | ' + escapeHtml(charactersData?.protagonist?.name || '3-5 personagens');
+    const muted2 = document.createElement('small');
+    muted2.className = 'text-muted';
+    muted2.appendChild(small2);
+    colPersonagens.appendChild(icon2);
+    colPersonagens.appendChild(muted2);
+    rowDiv.appendChild(colPersonagens);
+
+    const colMecanicas = document.createElement('div');
+    colMecanicas.className = 'col-4 text-center';
+    const icon3 = document.createElement('div');
+    icon3.style.cssText = 'font-size:1.5rem;';
+    icon3.textContent = '🎮';
+    const small3 = document.createElement('small');
+    small3.textContent = 'Mecanicas | ' + escapeHtml(mecanicasData?.combat_system?.type || 'Combate SNES');
+    const muted3 = document.createElement('small');
+    muted3.className = 'text-muted';
+    muted3.appendChild(small3);
+    colMecanicas.appendChild(icon3);
+    colMecanicas.appendChild(muted3);
+    rowDiv.appendChild(colMecanicas);
+
+    cardDiv.appendChild(rowDiv);
+    gameConcept.appendChild(cardDiv);
   }
   // Atualiza o preview do Construtor com os dados reais
   renderGamePrototype();
@@ -705,15 +781,52 @@ function generateCharacterPreview() {
     return;
   }
 
-  // Gera preview SNES estilo sprite
-  let preview = '<div class="snes-card"><h5 class="mb-3 text-success">🎮 Preview SNES Style</h5><div style="display:flex; gap:15px; flex-wrap:wrap; justify-content:center;">';
-  characters.forEach(char => {
-    preview += '<div style="text-align:center;"><div style="width:80px;height:80px;background:' + char.color + ';border:2px solid #fff;border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem; box-shadow:0 0 10px rgba(255,255,255,0.5);">' + char.name.substring(0, 2) + '</div><div style="color:#888;font-size:0.8rem;margin-top:0.5rem;">' + char.name + '</div></div>';
-  });
-  preview += '</div></div>';
+  // Gera preview SNES estilo sprite (RFC-001: innerHTML seguro)
+  const previewContainer = document.getElementById('gameplayPreview');
+  previewContainer.innerHTML = '';
 
-  document.getElementById('gameplayPreview').innerHTML = preview;
+  const cardDiv = document.createElement('div');
+  cardDiv.className = 'snes-card';
+
+  const titleH5 = document.createElement('h5');
+  titleH5.className = 'mb-3 text-success';
+  titleH5.textContent = '🎮 Preview SNES Style';
+  cardDiv.appendChild(titleH5);
+
+  const wrapperDiv = document.createElement('div');
+  wrapperDiv.style.cssText = 'display:flex; gap:15px; flex-wrap:wrap; justify-content:center;';
+
+  characters.forEach(char => {
+    // Validar dados do personagem
+    const safeColor = isValidHexColor(char.color) ? char.color : '#ff0000';
+    const safeName = escapeHtml(char.name || 'NPC');
+    const initials = safeName.substring(0, 2).toUpperCase();
+
+    const charDiv = document.createElement('div');
+    charDiv.style.cssText = 'text-align:center;';
+
+    const spriteDiv = document.createElement('div');
+    spriteDiv.style.cssText = 'width:80px;height:80px;background:' + safeColor + ';border:2px solid #fff;border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem; box-shadow:0 0 10px rgba(255,255,255,0.5);';
+    spriteDiv.textContent = initials;
+    charDiv.appendChild(spriteDiv);
+
+    const nameDiv = document.createElement('div');
+    nameDiv.style.cssText = 'color:#888;font-size:0.8rem;margin-top:0.5rem;';
+    nameDiv.textContent = safeName;
+    charDiv.appendChild(nameDiv);
+
+    wrapperDiv.appendChild(charDiv);
+  });
+
+  cardDiv.appendChild(wrapperDiv);
+  previewContainer.appendChild(cardDiv);
   showNotification('Preview generado!', 'success');
+}
+
+// Helper: validar cor hexadecimal
+function isValidHexColor(color) {
+  if (typeof color !== 'string') return false;
+  return /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(color);
 }
 
 function generateGamePreview() {
@@ -784,13 +897,89 @@ function importCharacters() {
     const reader = new FileReader();
     reader.onload = function(event) {
       try {
-        const characters = JSON.parse(event.target.result);
+        const rawCharacters = JSON.parse(event.target.result);
+
+        // RFC-001: Validacao completa dos dados importados
+        if (!Array.isArray(rawCharacters)) {
+          showNotification('Formato invalido: esperado um array de personagens', 'error');
+          return;
+        }
+
+        // Limite de personagens (maximo 50)
+        const MAX_CHARACTERS = 50;
+        if (rawCharacters.length > MAX_CHARACTERS) {
+          showNotification('Limite de ' + MAX_CHARACTERS + ' personagens excedido', 'error');
+          return;
+        }
+
+        // Validar e normalizar cada personagem
+        const validRoles = ['protagonist', 'npc', 'antagonist', 'party'];
+        const characters = rawCharacters
+          .slice(0, MAX_CHARACTERS)
+          .map(char => {
+            // Validar nome (max 50 chars)
+            const safeName = typeof char.name === 'string'
+              ? escapeHtml(char.name.substring(0, 50))
+              : 'NPC';
+
+            // Validar role
+            const safeRole = validRoles.includes(char.role) ? char.role : 'npc';
+
+            // Validar cor (hexadecimal)
+            const safeColor = isValidHexColor(char.color) ? char.color : '#00aaff';
+
+            return { name: safeName, role: safeRole, color: safeColor };
+          })
+          .filter(char => char.name !== '');
+
+        if (characters.length === 0) {
+          showNotification('Nenhum personagem valido encontrado', 'warning');
+          return;
+        }
+
         const list = document.getElementById('characterList');
         list.innerHTML = '';
+
+        // Construir cards usando DOM APIs seguro
         characters.forEach((char) => {
           const card = document.createElement('div');
           card.className = 'snes-card mb-2';
-          card.innerHTML = '<div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;"><input type="text" placeholder="Nome" class="snes-input flex-grow-1 character-name" value="' + (char.name || 'Personagem') + '"><input type="color" value="' + (char.color || '#ff0000') + '" class="character-color"><select class="snes-input character-role" style="width:auto;"><option value="protagonist" ' + (char.role === 'protagonist' ? 'selected' : '') + '>Protagonista</option><option value="npc" ' + (char.role === 'npc' ? 'selected' : '') + '>NPC</option><option value="antagonist" ' + (char.role === 'antagonist' ? 'selected' : '') + '>Antagonista</option></select><button class="snes-btn btn-sm">Salvar</button></div>';
+
+          const wrapper = document.createElement('div');
+          wrapper.style.cssText = 'display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;';
+
+          const nameInput = document.createElement('input');
+          nameInput.type = 'text';
+          nameInput.placeholder = 'Nome';
+          nameInput.className = 'snes-input flex-grow-1 character-name';
+          nameInput.value = char.name;
+
+          const colorInput = document.createElement('input');
+          colorInput.type = 'color';
+          colorInput.className = 'character-color';
+          colorInput.value = char.color;
+
+          const roleSelect = document.createElement('select');
+          roleSelect.className = 'snes-input character-role';
+          roleSelect.style.cssText = 'width:auto;';
+          ['protagonist', 'npc', 'antagonist', 'party'].forEach(role => {
+            const opt = document.createElement('option');
+            opt.value = role;
+            opt.textContent = role.charAt(0).toUpperCase() + role.slice(1);
+            if (char.role === role) opt.selected = true;
+            roleSelect.appendChild(opt);
+          });
+
+          const saveBtn = document.createElement('button');
+          saveBtn.className = 'snes-btn btn-sm';
+          saveBtn.textContent = 'Salvar';
+          saveBtn.onclick = () => saveSingleCharacter(saveBtn);
+
+          wrapper.appendChild(nameInput);
+          wrapper.appendChild(colorInput);
+          wrapper.appendChild(roleSelect);
+          wrapper.appendChild(saveBtn);
+          card.appendChild(wrapper);
           list.appendChild(card);
         });
         showNotification('Importados ' + characters.length + ' personagens!', 'success');
@@ -814,7 +1003,19 @@ function saveGameplaySuggestions() {
   project.gameplay_suggestions = suggestions;
   localStorage.setItem('gzls-project-latest', JSON.stringify(project));
 
-  document.getElementById('gameplayPreview').innerHTML = '<div style="padding: 1rem; background: #1a1a2e; border-radius: 8px;"><pre style="color: #00ff00; margin: 0; overflow-x: auto;">' + escapeHtml(suggestions).substring(0, 200) + (suggestions.length > 200 ? '...' : '') + '</pre></div>';
+  // RFC-001: innerHTML seguro
+  const preview = document.getElementById('gameplayPreview');
+  preview.innerHTML = '';
+
+  const wrapperDiv = document.createElement('div');
+  wrapperDiv.style.cssText = 'padding: 1rem; background: #1a1a2e; border-radius: 8px;';
+
+  const pre = document.createElement('pre');
+  pre.style.cssText = 'color: #00ff00; margin: 0; overflow-x: auto;';
+  pre.textContent = escapeHtml(suggestions).substring(0, 200) + (suggestions.length > 200 ? '...' : '');
+
+  wrapperDiv.appendChild(pre);
+  preview.appendChild(wrapperDiv);
   showNotification('Sugestoes salvas!', 'success');
 }
 

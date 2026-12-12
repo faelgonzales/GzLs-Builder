@@ -58,6 +58,37 @@ function createWindow() {
     }
   });
 
+  // RFC-001: Controle de navegacao - bloquear novas janelas nao autorizadas
+  // Permite apenas janelas de confianca para URLs autorizadas
+  mainWindow.setWindowOpenHandler(({ url }) => {
+    try {
+      const parsedUrl = new URL(url);
+
+      // Permitir apenas protocolo https
+      if (parsedUrl.protocol !== 'https:') {
+        return { cancel: true };
+      }
+
+      // Permitir apenas hosts da whitelist
+      const allowedHosts = ['www.google.com', 'cdn.jsdelivr.net'];
+      const isAllowedHost = allowedHosts.some(host =>
+        parsedUrl.hostname === host || parsedUrl.hostname.endsWith('.' + host)
+      );
+
+      if (!isAllowedHost) {
+        return { cancel: true };
+      }
+
+      // Abrir URL autorizada usando shell.openExternal
+      const { shell } = require('electron');
+      shell.openExternal(url);
+      return { cancel: true };
+    } catch (e) {
+      // Bloquear URLs invalidas
+      return { cancel: true };
+    }
+  });
+
   // Fecha console do Node.js
   process.stdout.write('\x1BC');
   process.stderr.write('\x1BC');
