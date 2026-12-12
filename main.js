@@ -1,4 +1,4 @@
-const { app, BrowserWindow } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
 const os = require('os');
 
@@ -30,6 +30,52 @@ try {
   console.warn('electron-updater nao disponivel:', err.message);
 }
 
+// Whitelist de hosts externos autorizados (hosts exatos, sem wildcard)
+const ALLOWED_EXTERNAL_HOSTS = [
+  'www.google.com'
+];
+
+// Valida URL para navegacao externa
+function isValidExternalUrl(url) {
+  try {
+    const parsed = new URL(url);
+
+    // Apenas protocolo HTTPS permitido
+    if (parsed.protocol !== 'https:') {
+      return { valid: false, reason: 'protocol_not_allowed' };
+    }
+
+    // Host deve ser exatamente os da whitelist
+    const isAllowedHost = ALLOWED_EXTERNAL_HOSTS.some(host =>
+      parsed.hostname === host
+    );
+
+    if (!isAllowedHost) {
+      return { valid: false, reason: 'host_not_allowed' };
+    }
+
+    return { valid: true };
+  } catch (e) {
+    return { valid: false, reason: 'invalid_url' };
+  }
+}
+
+// Handler IPC para abrir URLs externas com validacao
+ipcMain.handle('open-external-url', async (event, url) => {
+  const validation = isValidExternalUrl(url);
+
+  if (!validation.valid) {
+    return { success: false, error: validation.reason };
+  }
+
+  try {
+    await shell.openExternal(url);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: 'failed_to_open' };
+  }
+});
+
 function createWindow() {
   const mainWindow = new BrowserWindow({
     width: 1280,
@@ -51,6 +97,31 @@ function createWindow() {
   mainWindow.setMenuBarVisibility(false);
   mainWindow.loadFile(path.join(__dirname, 'index.html'));
 
+  // Bloquear navegacao para hosts não autorizados
+  // Will-navigate: intercepta tentativas de navegacao no renderer
+  mainWindow.webContents.on('will-navigate', (event, navigationUrl) => {
+    try {
+      const validation = isValidExternalUrl(navigationUrl);
+      if (!validation.valid) {
+        event.preventDefault();
+      }
+    } catch (e) {
+      event.preventDefault();
+    }
+  });
+
+  // setWindowOpenHandler: controla abertura de novas janelas
+  mainWindow.setWindowOpenHandler(({ url }) => {
+    const validation = isValidExternalUrl(url);
+    if (!validation.valid) {
+      return { cancel: true };
+    }
+
+    // Abrir URL autorizada usando shell.openExternal
+    shell.openExternal(url);
+    return { cancel: true };
+  });
+
   // Fecha DevTools automaticamente quando o app iniciar
   mainWindow.webContents.on('did-finish-load', () => {
     if (process.env.NODE_ENV === 'development') {
@@ -58,45 +129,9 @@ function createWindow() {
     }
   });
 
-  // RFC-001: Controle de navegacao - bloquear novas janelas nao autorizadas
-  // Permite apenas janelas de confianca para URLs autorizadas
-  mainWindow.setWindowOpenHandler(({ url }) => {
-    try {
-      const parsedUrl = new URL(url);
-
-      // Permitir apenas protocolo https
-      if (parsedUrl.protocol !== 'https:') {
-        return { cancel: true };
-      }
-
-      // Permitir apenas hosts da whitelist
-      const allowedHosts = ['www.google.com', 'cdn.jsdelivr.net'];
-      const isAllowedHost = allowedHosts.some(host =>
-        parsedUrl.hostname === host || parsedUrl.hostname.endsWith('.' + host)
-      );
-
-      if (!isAllowedHost) {
-        return { cancel: true };
-      }
-
-      // Abrir URL autorizada usando shell.openExternal
-      const { shell } = require('electron');
-      shell.openExternal(url);
-      return { cancel: true };
-    } catch (e) {
-      // Bloquear URLs invalidas
-      return { cancel: true };
-    }
-  });
-
   // Fecha console do Node.js
   process.stdout.write('\x1BC');
   process.stderr.write('\x1BC');
-
-  // Fecha DevTools automaticamente quando o app iniciar
-  mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow.webContents.closeDevTools();
-  });
 }
 
 app.whenReady().then(() => {

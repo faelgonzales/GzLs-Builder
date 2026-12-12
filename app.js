@@ -50,6 +50,17 @@ function escapeHtml(text) {
   return div.innerHTML;
 }
 
+// Validar cor hexadecimal
+function isValidHexColor(color) {
+  if (typeof color !== 'string') return false;
+  return /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(color);
+}
+
+// Sanitizar cor - retorna cor valida ou padrao
+function sanitizeColor(color, fallback = '#00aaff') {
+  return isValidHexColor(color) ? color : fallback;
+}
+
 // Construtor de Prompts - Motor Principal
 class PromptBuilder {
   constructor(title, description, genre, reference = null) {
@@ -204,43 +215,43 @@ function processImportedJSON() {
       if (Array.isArray(data)) {
         data.forEach(char => {
           chars.push({
-            name: char.name || 'NPC',
-            role: char.role || 'npc',
-            color: char.color || '#00aaff'
+            name: sanitizeColor(char.name || 'NPC', 'NPC'),
+            role: (char.role || 'npc') + '',
+            color: sanitizeColor(char.color, '#00aaff')
           });
         });
       } else {
         // Formato estruturado com protagonist, key_npcs, antagonist
         if (data.protagonist) {
           chars.push({
-            name: data.protagonist.name || 'Protagonista',
-            role: 'Protagonista',
-            color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+            name: sanitizeColor(data.protagonist.name || 'Protagonista', 'Protagonista'),
+            role: 'protagonist',
+            color: sanitizeColor(data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color, '#ff0000')
           });
         }
         if (data.key_npcs && Array.isArray(data.key_npcs)) {
           data.key_npcs.forEach(npc => {
             chars.push({
-              name: npc.name || 'NPC',
-              role: 'NPC',
-              color: npc.color || '#00aaff'
+              name: sanitizeColor(npc.name || 'NPC', 'NPC'),
+              role: 'npc',
+              color: sanitizeColor(npc.color, '#00aaff')
             });
           });
         }
         if (data.antagonist) {
           chars.push({
-            name: data.antagonist.name || 'Antagonista',
-            role: 'Antagonista',
-            color: data.antagonist.color || '#ff0000'
+            name: sanitizeColor(data.antagonist.name || 'Antagonista', 'Antagonista'),
+            role: 'antagonist',
+            color: sanitizeColor(data.antagonist.color, '#ff0000')
           });
         }
         // Também verifica array padrão de personagens
         if (data.characters && Array.isArray(data.characters)) {
           data.characters.forEach(char => {
             chars.push({
-              name: char.name || 'NPC',
-              role: char.role || 'npc',
-              color: char.color || '#00aaff'
+              name: sanitizeColor(char.name || 'NPC', 'NPC'),
+              role: (char.role || 'npc') + '',
+              color: sanitizeColor(char.color, '#00aaff')
             });
           });
         }
@@ -355,10 +366,10 @@ function saveProject() {
       reference: currentReference
     },
     game: {
-      title: title,
-      description: description,
-      genre: genre,
-      reference: currentReference
+      title: escapeHtml(title),
+      description: escapeHtml(description),
+      genre: escapeHtml(genre),
+      reference: escapeHtml(currentReference || '')
     },
     prompts: {
       narrative: narrativePrompt,
@@ -368,7 +379,7 @@ function saveProject() {
     narrative_data: narrativeData,
     characters_data: charactersData,
     mecanicas_data: mecanicasData,
-    gameplay_suggestions: document.getElementById('gameplaySuggestions')?.value || ''
+    gameplay_suggestions: escapeHtml(document.getElementById('gameplaySuggestions')?.value || '')
   };
 
   currentProject = project;
@@ -392,7 +403,10 @@ function saveProject() {
 
     const refP = document.createElement('p');
     refP.className = 'text-muted';
-    refP.innerHTML = 'Referencia: <strong>' + escapeHtml(currentReference || 'Nenhuma') + '</strong>';
+    const refStrong = document.createElement('strong');
+    refStrong.textContent = escapeHtml(currentReference || 'Nenhuma');
+    refP.textContent = 'Referencia: ';
+    refP.appendChild(refStrong);
     cardDiv.appendChild(refP);
 
     const rowDiv = document.createElement('div');
@@ -565,7 +579,7 @@ function renderGamePrototype() {
     const label = isProtagonist ? 'Protagonista' : isAntagonist ? 'Antagonista' : 'NPC';
     const labelClass = isProtagonist ? 'text-success' : isAntagonist ? 'text-warning' : 'text-info';
 
-    charsHTML += '<div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;"><div style="width:30px;height:30px;background:' + bgColor + ';border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem;">' + label.substring(0, 1).toUpperCase() + '</div>';
+    charsHTML += '<div style="display:flex; gap:0.5rem; margin-bottom:0.5rem;"><div style="width:30px;height:30px;background:' + bgColor + ';border:2px solid #fff;border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem;">' + label.substring(0, 1).toUpperCase() + '</div>';
     charsHTML += '<span style="color:' + labelClass.replace('text-', '#') + '">' + escapeHtml(char.name || label) + '</span></div>';
   });
 
@@ -644,14 +658,14 @@ function openCharacterEditor() {
         role: c.role || 'npc',
         name: c.name || 'NPC',
         motivation: c.motivation || c.relationship || '',
-        color: c.color || '#00aaff'
+        color: sanitizeColor(c.color, '#00aaff')
       }));
     } else if (data.characters && Array.isArray(data.characters)) {
       characters = data.characters.map(c => ({
         role: c.role || 'npc',
         name: c.name || 'NPC',
         motivation: c.motivation || c.relationship || '',
-        color: c.color || '#00aaff'
+        color: sanitizeColor(c.color, '#00aaff')
       }));
     } else {
       if (data.protagonist) {
@@ -659,7 +673,7 @@ function openCharacterEditor() {
           role: 'protagonist',
           name: data.protagonist.name || 'Protagonista',
           motivation: data.protagonist.motivation || data.protagonist.personality || '',
-          color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+          color: sanitizeColor(data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color, '#ff0000')
         });
       }
       if (data.key_npcs && Array.isArray(data.key_npcs)) {
@@ -667,7 +681,7 @@ function openCharacterEditor() {
           role: 'npc',
           name: c.name || 'NPC',
           motivation: c.relationship || c.motivation || '',
-          color: c.color || '#00aaff'
+          color: sanitizeColor(c.color, '#00aaff')
         })));
       }
       if (data.antagonist) {
@@ -675,7 +689,7 @@ function openCharacterEditor() {
           role: 'antagonist',
           name: data.antagonist.name || 'Antagonista',
           motivation: '',
-          color: data.antagonist.color || '#ff0000'
+          color: sanitizeColor(data.antagonist.color, '#ff0000')
         });
       }
     }
@@ -710,7 +724,7 @@ function loadCharactersFromProject() {
         name: char.name || 'NPC',
         role: char.role || 'npc',
         motivation: char.motivation || '',
-        color: char.color || '#00aaff'
+        color: sanitizeColor(char.color, '#00aaff')
       });
     });
   } else {
@@ -719,7 +733,7 @@ function loadCharactersFromProject() {
         name: personagens.protagonist.name || 'Protagonista',
         role: 'protagonist',
         motivation: personagens.protagonist.motivation || personagens.protagonist.personality || '',
-        color: personagens.protagonist.appearance?.primary || personagens.protagonist.appearance?.colors?.[0] || personagens.protagonist.color || '#ff0000'
+        color: sanitizeColor(personagens.protagonist.appearance?.primary || personagens.protagonist.appearance?.colors?.[0] || personagens.protagonist.color, '#ff0000')
       });
     }
     if (personagens.key_npcs && Array.isArray(personagens.key_npcs)) {
@@ -728,7 +742,7 @@ function loadCharactersFromProject() {
           name: npc.name || 'NPC',
           role: 'npc',
           motivation: npc.relationship || npc.motivation || '',
-          color: npc.color || '#00aaff'
+          color: sanitizeColor(npc.color, '#00aaff')
         });
       });
     }
@@ -737,7 +751,7 @@ function loadCharactersFromProject() {
         name: personagens.antagonist.name || 'Antagonista',
         role: 'antagonist',
         motivation: '',
-        color: personagens.antagonist.color || '#ff0000'
+        color: sanitizeColor(personagens.antagonist.color, '#ff0000')
       });
     }
   }
@@ -750,10 +764,11 @@ function renderCharacterEditor(characters) {
   let editorHTML = '<div style="display: flex; flex-wrap: wrap; gap: 15px; justify-content: center;">';
   characters.forEach((char, idx) => {
     const id = 'char-' + idx;
+
     editorHTML += '<div class="snes-card" style="width: 280px;">' +
       '<h6 style="margin:0 0 0.5rem 0; color:var(--snes-red);">' + escapeHtml(char.name) + '</h6>' +
       '<input type="text" id="' + id + '-name" class="snes-input mb-2" value="' + escapeHtml(char.name) + '" placeholder="Nome">' +
-      '<select id="' + id + '-role" class="snes-input mb-2">' +
+      '<select id="' + id + '-role" class="snes-input mb-2" style="width:auto;">' +
         '<option value="protagonist" ' + (char.role === 'protagonist' ? 'selected' : '') + '>Protagonista</option>' +
         '<option value="party" ' + (char.role === 'party' ? 'selected' : '') + '>Participante</option>' +
         '<option value="antagonist" ' + (char.role === 'antagonist' ? 'selected' : '') + '>Antagonista</option>' +
@@ -764,7 +779,16 @@ function renderCharacterEditor(characters) {
   });
   editorHTML += '</div>';
 
-  document.getElementById('characterEditorArea').innerHTML = editorHTML + '<div class="mt-3 text-center"><button class="snes-btn btn" onclick="generateCharacterPreview()">Gerar Preview SNES</button> <button class="snes-btn btn" onclick="saveEditedCharacters()">Salvar</button></div>';
+  const footerDiv = document.createElement('div');
+  footerDiv.className = 'mt-3 text-center';
+  footerDiv.innerHTML =
+    '<button class="snes-btn btn" onclick="generateCharacterPreview()">Gerar Preview SNES</button> ' +
+    '<button class="snes-btn btn" onclick="saveEditedCharacters()">Salvar</button>';
+
+  const container = document.getElementById('characterEditorArea');
+  container.innerHTML = '';
+  container.innerHTML = editorHTML;
+  container.appendChild(footerDiv);
 }
 
 function generateCharacterPreview() {
@@ -785,21 +809,22 @@ function generateCharacterPreview() {
   const previewContainer = document.getElementById('gameplayPreview');
   previewContainer.innerHTML = '';
 
-  const cardDiv = document.createElement('div');
-  cardDiv.className = 'snes-card';
-
+  // Construir usando DOM APIs
   const titleH5 = document.createElement('h5');
   titleH5.className = 'mb-3 text-success';
   titleH5.textContent = '🎮 Preview SNES Style';
+
+  const cardDiv = document.createElement('div');
+  cardDiv.className = 'snes-card';
   cardDiv.appendChild(titleH5);
 
   const wrapperDiv = document.createElement('div');
   wrapperDiv.style.cssText = 'display:flex; gap:15px; flex-wrap:wrap; justify-content:center;';
 
   characters.forEach(char => {
-    // Validar dados do personagem
+    // Validar dados do personagem - NO USAR escapeHtml no texto
     const safeColor = isValidHexColor(char.color) ? char.color : '#ff0000';
-    const safeName = escapeHtml(char.name || 'NPC');
+    const safeName = char.name || 'NPC'; // preservar caracteres originais
     const initials = safeName.substring(0, 2).toUpperCase();
 
     const charDiv = document.createElement('div');
@@ -807,12 +832,13 @@ function generateCharacterPreview() {
 
     const spriteDiv = document.createElement('div');
     spriteDiv.style.cssText = 'width:80px;height:80px;background:' + safeColor + ';border:2px solid #fff;border-radius:50%; display:flex; align-items:center; justify-content:center; color:white; font-weight:bold; font-size:0.8rem; box-shadow:0 0 10px rgba(255,255,255,0.5);';
-    spriteDiv.textContent = initials;
+    spriteDiv.style.fontFamily = 'Arial, sans-serif';
+    spriteDiv.textContent = initials; // textContent preserva caracteres originais
     charDiv.appendChild(spriteDiv);
 
     const nameDiv = document.createElement('div');
     nameDiv.style.cssText = 'color:#888;font-size:0.8rem;margin-top:0.5rem;';
-    nameDiv.textContent = safeName;
+    nameDiv.textContent = safeName; // textContent preserva caracteres originais
     charDiv.appendChild(nameDiv);
 
     wrapperDiv.appendChild(charDiv);
@@ -821,12 +847,6 @@ function generateCharacterPreview() {
   cardDiv.appendChild(wrapperDiv);
   previewContainer.appendChild(cardDiv);
   showNotification('Preview generado!', 'success');
-}
-
-// Helper: validar cor hexadecimal
-function isValidHexColor(color) {
-  if (typeof color !== 'string') return false;
-  return /^#([0-9A-Fa-f]{6}|[0-9A-Fa-f]{3})$/.test(color);
 }
 
 function generateGamePreview() {
@@ -841,9 +861,9 @@ function saveEditedCharacters() {
     const name = card.querySelector('.character-name').value;
     const role = card.querySelector('.character-role').value;
     const motivation = card.querySelector('#' + card.id + '-motivation')?.value || '';
-    const color = card.querySelector('.character-color').value;
+    const color = card.querySelector('.character-color')?.value || '#ff0000';
     if (name) {
-      characters.push({ name, role, motivation, color });
+      characters.push({ name: char.name || 'NPC', role: role, motivation: motivation, color: sanitizeColor(color) });
     }
   });
   if (characters.length === 0) {
@@ -870,7 +890,7 @@ function exportCharacters() {
       const role = roleSelect?.value || 'NPC';
       const motivation = '';
       const color = card.querySelector('.character-color')?.value || '#ff0000';
-      characters.push({ name, role, motivation, color });
+      characters.push({ name, role, motivation, color: sanitizeColor(color) });
     }
   });
   if (characters.length === 0) {
@@ -917,12 +937,15 @@ function importCharacters() {
         const characters = rawCharacters
           .slice(0, MAX_CHARACTERS)
           .map(char => {
-            // Validar nome (max 50 chars)
-            const safeName = typeof char.name === 'string'
-              ? escapeHtml(char.name.substring(0, 50))
-              : 'NPC';
+            // Validar nome (string, max 50 chars) - NÃO escapar HTML
+            let safeName = '';
+            if (typeof char.name === 'string') {
+              safeName = char.name.substring(0, 50);
+            } else {
+              safeName = 'NPC';
+            }
 
-            // Validar role
+            // Validar role (whitelist)
             const safeRole = validRoles.includes(char.role) ? char.role : 'npc';
 
             // Validar cor (hexadecimal)
@@ -1007,6 +1030,7 @@ function saveGameplaySuggestions() {
   const preview = document.getElementById('gameplayPreview');
   preview.innerHTML = '';
 
+  // Construir usando DOM APIs
   const wrapperDiv = document.createElement('div');
   wrapperDiv.style.cssText = 'padding: 1rem; background: #1a1a2e; border-radius: 8px;';
 
@@ -1028,7 +1052,7 @@ function openGoogleImages(query) {
   try {
     const parsedUrl = new URL(url);
     const isAllowedHost = allowedHosts.some(host =>
-      parsedUrl.hostname === host || parsedUrl.hostname.endsWith('.' + host)
+      parsedUrl.hostname === host
     );
 
     if (!isAllowedHost) {
@@ -1076,14 +1100,14 @@ function processCharacterEditorText() {
         role: c.role || 'npc',
         name: c.name || 'NPC',
         motivation: c.motivation || c.relationship || '',
-        color: c.color || '#00aaff'
+        color: sanitizeColor(c.color, '#00aaff')
       }));
     } else if (data.characters && Array.isArray(data.characters)) {
       characters = data.characters.map(c => ({
         role: c.role || 'npc',
         name: c.name || 'NPC',
         motivation: c.motivation || c.relationship || '',
-        color: c.color || '#00aaff'
+        color: sanitizeColor(c.color, '#00aaff')
       }));
     } else {
       if (data.protagonist) {
@@ -1091,7 +1115,7 @@ function processCharacterEditorText() {
           role: 'protagonist',
           name: data.protagonist.name || 'Protagonista',
           motivation: data.protagonist.motivation || data.protagonist.personality || '',
-          color: data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color || '#ff0000'
+          color: sanitizeColor(data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color, '#ff0000')
         });
       }
       if (data.key_npcs && Array.isArray(data.key_npcs)) {
@@ -1099,7 +1123,7 @@ function processCharacterEditorText() {
           role: 'npc',
           name: c.name || 'NPC',
           motivation: c.relationship || c.motivation || '',
-          color: c.color || '#00aaff'
+          color: sanitizeColor(c.color, '#00aaff')
         })));
       }
       if (data.antagonist) {
@@ -1107,7 +1131,7 @@ function processCharacterEditorText() {
           role: 'antagonist',
           name: data.antagonist.name || 'Antagonista',
           motivation: '',
-          color: data.antagonist.color || '#ff0000'
+          color: sanitizeColor(data.antagonist.color, '#ff0000')
         });
       }
     }
