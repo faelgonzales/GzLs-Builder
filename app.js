@@ -61,6 +61,13 @@ function sanitizeColor(color, fallback = '#00aaff') {
   return isValidHexColor(color) ? color : fallback;
 }
 
+// Sanitizar string - normaliza texto nao-confivel para armazenamento
+function sanitizeString(str, maxLength = 50, fallback = '') {
+  if (typeof str !== 'string') return fallback;
+  // Remove caracteres de controle e limita tamanho
+  return str.replace(/[\x00-\x1F\x7F]/g, '').substring(0, maxLength);
+}
+
 // Construtor de Prompts - Motor Principal
 class PromptBuilder {
   constructor(title, description, genre, reference = null) {
@@ -215,7 +222,7 @@ function processImportedJSON() {
       if (Array.isArray(data)) {
         data.forEach(char => {
           chars.push({
-            name: sanitizeColor(char.name || 'NPC', 'NPC'),
+            name: sanitizeString(char.name),
             role: (char.role || 'npc') + '',
             color: sanitizeColor(char.color, '#00aaff')
           });
@@ -224,7 +231,7 @@ function processImportedJSON() {
         // Formato estruturado com protagonist, key_npcs, antagonist
         if (data.protagonist) {
           chars.push({
-            name: sanitizeColor(data.protagonist.name || 'Protagonista', 'Protagonista'),
+            name: sanitizeString(data.protagonist.name, 50, 'Protagonista'),
             role: 'protagonist',
             color: sanitizeColor(data.protagonist.appearance?.primary || data.protagonist.appearance?.colors?.[0] || data.protagonist.color, '#ff0000')
           });
@@ -232,7 +239,7 @@ function processImportedJSON() {
         if (data.key_npcs && Array.isArray(data.key_npcs)) {
           data.key_npcs.forEach(npc => {
             chars.push({
-              name: sanitizeColor(npc.name || 'NPC', 'NPC'),
+              name: sanitizeString(npc.name, 50, 'NPC'),
               role: 'npc',
               color: sanitizeColor(npc.color, '#00aaff')
             });
@@ -240,7 +247,7 @@ function processImportedJSON() {
         }
         if (data.antagonist) {
           chars.push({
-            name: sanitizeColor(data.antagonist.name || 'Antagonista', 'Antagonista'),
+            name: sanitizeString(data.antagonist.name, 50, 'Antagonista'),
             role: 'antagonist',
             color: sanitizeColor(data.antagonist.color, '#ff0000')
           });
@@ -249,7 +256,7 @@ function processImportedJSON() {
         if (data.characters && Array.isArray(data.characters)) {
           data.characters.forEach(char => {
             chars.push({
-              name: sanitizeColor(char.name || 'NPC', 'NPC'),
+              name: sanitizeString(char.name),
               role: (char.role || 'npc') + '',
               color: sanitizeColor(char.color, '#00aaff')
             });
