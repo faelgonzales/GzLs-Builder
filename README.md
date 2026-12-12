@@ -299,6 +299,16 @@ O projeto inclui arquivos de exemplo prontos para teste:
 
 ---
 
+## 🤝 Colaboração entre Agentes de IA
+
+Este projeto utiliza um protocolo de colaboração entre ChatGPT e Claude Desktop. Consulte `docs/AUDITORIA_COLABORACAO_ENTRE_AGENTES.md` para:
+- Estado atual das integrações
+- Protocolo de comunicação recomendado
+- Fluxo de trabalho entre agentes
+- Modelo de estados das tarefas
+
+---
+
 ## 📜 Changelog
 
 ### v3.2 - 2026-12-09
