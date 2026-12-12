@@ -1,0 +1,108 @@
+name: Security Checks
+
+on:
+  push:
+    branches: [ master, security/**, chore/security** ]
+  pull_request:
+    branches: [ master ]
+  schedule:
+    # Weekly security audit on Wednesdays at 9am UTC
+    - cron: '0 9 * * 3'
+  workflow_dispatch:
+
+jobs:
+  npm-audit:
+    name: npm Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run npm audit
+        run: |
+          npm audit --audit-level=moderate || echo "VULNERABILITIES_FOUND=true"
+        continue-on-error: true
+
+      - name: Report vulnerabilities
+        if: env.VULNERABILITIES_FOUND == 'true'
+        run: |
+          echo "::warning::Vulnerabilidades encontradas - verifique npm audit"
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    needs: npm-audit
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build application
+        run: npm run build
+
+  codeql:
+    name: CodeQL Analysis
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    strategy:
+      fail-on: errors
+      matrix:
+        language: ['javascript']
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v3
+        with:
+          languages: ${{ matrix.language }}
+          queries: security-and-quality
+
+      - name: Perform CodeQL Analysis
+        uses: github/codeql-action/analyze@v3
+
+  semgrep:
+    name: Semgrep Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Run Semgrep scan
+        uses: returntocorp/semgrep@v1
+        with:
+          config: >
+            p/security-audit
+            p/javascript
+            r/eslint
+
+      - name: Upload Semgrep results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: semgrep-results
+          path: results.sarif
+          retention-days: 30

@@ -24,7 +24,8 @@ Use as descrições das Skills para decidir automaticamente quais carregar. Não
 | Sprites, tilesets, paletas, animações, conversão, importação de mídia | `gzls-asset-pipeline` | `gzls-snes-development`, `gzls-rom-validation` |
 | Ideia de jogo, GDD, narrativa, personagens, diálogos, fases, mecânicas, progressão | `gzls-game-design` | `gzls-asset-pipeline`, `gzls-project-architecture` |
 | ROM .sfc/.smc, headers, mapper, checksum, build, emulador, regressão | `gzls-rom-validation` | `gzls-snes-development`, `gzls-asset-pipeline` |
-| Módulos, APIs, schemas, persistência, Electron, contratos, RFC, roadmap | `gzls-project-architecture` | Skill do domínio afetado |
+| Módulos, APIs, schemas, persistência, Electron, contratos, RFC, roadmap, segurança | `gzls-project-architecture` | `gzls-electron-security` |
+| Segurança Electron, hardening, XSS, vulnerabilidades | `gzls-electron-security` | `gzls-project-architecture` |
 
 Quando uma tarefa atravessar domínios, carregue as Skills relevantes em conjunto. Evite carregar todas sem necessidade. A Skill de arquitetura tem precedência para governança e limites entre módulos; a Skill técnica do domínio tem precedência para os detalhes daquele domínio. Em caso de conflito, pare, descreva o conflito e proponha uma decisão/RFC.
 
