@@ -180,7 +180,6 @@ function processImportedJSON() {
   if (charactersText) {
     try {
       const data = JSON.parse(charactersText);
-      console.log('Personagens JSON parseado:', JSON.stringify(data, null, 2));
       const chars = [];
 
       // Detecta se é um array de personagens simples (do editor)
@@ -233,7 +232,6 @@ function processImportedJSON() {
       const charList = chars.map(c => '<span style="color:' + c.color + '">' + escapeHtml(c.name) + '</span>').join(', ');
       html += '<p class="text-muted small">' + charList + '</p></div></div>';
     } catch(e) {
-      console.error('Erro ao parsear Personagens:', e.message, 'Text:', charactersText.substring(0, 200));
       html += '<div class="col-12 col-md-4"><div class="snes-card"><h6 class="mb-2 text-danger">✗ Personagens</h6><p class="text-muted small">Erro: ' + escapeHtml(e.message) + '</p></div></div>';
     }
   }
@@ -327,13 +325,9 @@ function saveProject() {
 
   // Parseia os JSONs para validar e extrair dados estruturados
   let narrativeData = {}, charactersData = {}, mecanicasData = {};
-  try { narrativeData = JSON.parse(narrativePrompt); } catch(e) { console.error('Erro narrative:', e.message); }
-  try { charactersData = JSON.parse(characterPrompt); } catch(e) { console.error('Erro characters:', e.message); }
-  try { mecanicasData = JSON.parse(gameplayPrompt); } catch(e) { console.error('Erro mecanicas:', e.message); }
-
-  console.log('Dados parseados - Narrativa:', JSON.stringify(narrativeData, null, 2).substring(0, 500));
-  console.log('Dados parseados - Personagens:', JSON.stringify(charactersData, null, 2).substring(0, 500));
-  console.log('Dados parseados - Mecanicas:', JSON.stringify(mecanicasData, null, 2).substring(0, 500));
+  try { narrativeData = JSON.parse(narrativePrompt); } catch(e) {}
+  try { charactersData = JSON.parse(characterPrompt); } catch(e) {}
+  try { mecanicasData = JSON.parse(gameplayPrompt); } catch(e) {}
 
   const project = {
     metadata: {
@@ -398,7 +392,6 @@ function loadLatestProject() {
       renderGamePrototype();
       showNotification('Projeto carregado: ' + project.game.title, 'success');
     } catch(e) {
-      console.error('Erro ao carregar projeto:', e.message);
       showNotification('Erro ao carregar projeto', 'error');
     }
   } else {
@@ -443,10 +436,6 @@ function renderGamePrototype() {
   const personagens = currentProject?.characters_data || {};
   const mecanicas = currentProject?.mecanicas_data || {};
 
-  console.log('renderGamePrototype - narrativa:', JSON.stringify(narrativa, null, 2).substring(0, 300));
-  console.log('renderGamePrototype - personagens:', JSON.stringify(personagens, null, 2).substring(0, 300));
-  console.log('renderGamePrototype - mecanicas:', JSON.stringify(mecanicas, null, 2).substring(0, 300));
-
   let previewHTML = '<div class="row g-4">';
 
   // Prototipo da Narrativa
@@ -486,8 +475,6 @@ function renderGamePrototype() {
       personagens.characters.forEach(char => chars.push({ ...char, role: char.role || 'npc' }));
     }
   }
-
-  console.log('renderGamePrototype - chars detectados:', chars.length, chars.map(c => c.name || 'sem nome'));
 
   let charsHTML = '';
   let characterCount = 0;
@@ -574,7 +561,6 @@ function openCharacterEditor() {
   let characters = [];
   try {
     const data = JSON.parse(response);
-    console.log('openCharacterEditor - JSON parseado:', JSON.stringify(data, null, 2).substring(0, 500));
 
     // Detecta se é um array direto de personagens
     if (Array.isArray(data)) {
@@ -623,12 +609,10 @@ function openCharacterEditor() {
       return;
     }
 
-    console.log('Personagens detectados:', characters.length);
     renderCharacterEditor(characters);
     showNotification('✓ Processados ' + characters.length + ' personagens', 'success');
 
   } catch(e) {
-    console.error('Erro no processamento:', e.message);
     showNotification('Formato JSON invalido: ' + e.message, 'error');
   }
 }
@@ -639,8 +623,6 @@ function loadCharactersFromProject() {
     showNotification('Nenhum projeto carregado', 'warning');
     return;
   }
-
-  console.log('loadCharactersFromProject - characters_data:', JSON.stringify(currentProject.characters_data, null, 2).substring(0, 500));
 
   const chars = [];
   const personagens = currentProject.characters_data || {};
@@ -684,7 +666,6 @@ function loadCharactersFromProject() {
     }
   }
 
-  console.log('loadCharactersFromProject - chars renderizados:', chars.length);
   renderCharacterEditor(chars);
 }
 
@@ -837,11 +818,43 @@ function saveGameplaySuggestions() {
   showNotification('Sugestoes salvas!', 'success');
 }
 
-// Abrre Google Imagens no navegador
+// Abre Google Imagens no navegador (com controle de navegacao)
+// RFC-001: Navegacao externa controlada - apenas destinos autorizados
 function openGoogleImages(query) {
+  const allowedHosts = ['www.google.com'];
   const url = 'https://www.google.com/search?q=' + encodeURIComponent(query) + '&tbm=isch';
-  window.open(url, '_blank');
-  showNotification('Abrindo Google Imagens para: ' + query, 'info');
+
+  try {
+    const parsedUrl = new URL(url);
+    const isAllowedHost = allowedHosts.some(host =>
+      parsedUrl.hostname === host || parsedUrl.hostname.endsWith('.' + host)
+    );
+
+    if (!isAllowedHost) {
+      showNotification('Navegacao bloqueada: host nao autorizado', 'error');
+      return;
+    }
+
+    // Validar protocolo
+    if (parsedUrl.protocol !== 'https:') {
+      showNotification('Navegacao bloqueada: protocolo nao autorizado', 'error');
+      return;
+    }
+
+    // Abrir URL externa - usar electronAPI se disponivel, senao window.open seguro
+    if (window.electronAPI && typeof window.electronAPI.openExternalUrl === 'function') {
+      window.electronAPI.openExternalUrl(url);
+    } else {
+      // Fallback seguro usando window.open com noreferrer
+      const newWindow = window.open(url, '_blank', 'noopener,noreferrer');
+      if (!newWindow) {
+        showNotification('Navegacao bloqueada pelo popup blocker', 'warning');
+      }
+    }
+    showNotification('Abrindo Google Imagens para: ' + escapeHtml(query), 'info');
+  } catch(e) {
+    showNotification('Erro ao abrir URL externa: ' + e.message, 'error');
+  }
 }
 
 // Processa texto JSON do editor de personagens
@@ -903,12 +916,10 @@ function processCharacterEditorText() {
       return;
     }
 
-    console.log('Personagens processados:', characters);
     renderCharacterEditor(characters);
     showNotification('✓ Processados ' + characters.length + ' personagens', 'success');
 
   } catch(e) {
-    console.error('Erro ao parsear JSON de personagens:', e.message);
     showNotification('Formato JSON invalido: ' + e.message, 'error');
   }
 }
@@ -943,26 +954,16 @@ function handleFileUpload(event, targetId) {
       showNotification('Arquivo carregado: ' + file.name, 'success');
 
     } catch(err) {
-      console.error('Erro JSON:', err.message);
       showNotification('Arquivo invalido: ' + err.message, 'error');
     }
   };
   reader.readAsText(file, 'UTF-8');
 }
 
-// Fechar console do navegador quando carregar
-if (window.process) {
-  try { window.process.stdout.end(); } catch(e) {}
-  try { window.process.stderr.end(); } catch(e) {}
-  try { window.process.stdin.destroy(); } catch(e) {}
-}
+// Fechar console do navegador quando carregar (removido - requer process/nodeIntegration)
+// Com contextIsolation e sandbox habilitados, não há acesso a process no renderer
 
 document.addEventListener('DOMContentLoaded', function() {
-  // Fechar console
-  if (window.console && window.console.close) {
-    try { window.console.close(); } catch(e) {}
-  }
-
   // Listeners para arquivos JSON
   const importNarrativeFile = document.getElementById('importNarrativeFile');
   const importCharactersFile = document.getElementById('importCharactersFile');

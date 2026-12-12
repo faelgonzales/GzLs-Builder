@@ -40,11 +40,11 @@ function createWindow() {
     icon: path.join(__dirname, 'build', 'icon.ico'),
     backgroundColor: '#0b0f1d',
     webPreferences: {
+      preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
-      contextIsolation: false,
-      webSecurity: false,
-      allowRunningInsecureContent: true,
-      experimentalFeatures: true
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true
     }
   });
 

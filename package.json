@@ -57,6 +57,7 @@
       "index.html",
       "app.js",
       "main.js",
+      "preload.js",
       "build/**/*",
       "node_modules/**/*"
     ]
